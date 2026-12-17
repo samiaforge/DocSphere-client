@@ -25,7 +25,7 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
     >
-      <body className="min-h-screen bg-[#030917] text-white selection:bg-cyan-400/30 selection:text-cyan-100">
+      <body className="min-h-screen bg-background text-foreground selection:bg-cyan-500/25 selection:text-foreground dark:selection:bg-cyan-400/30 dark:selection:text-cyan-100">
         <ThemeProvider>
           <Navbar />
           {children}

@@ -33,25 +33,27 @@ export default async function FindSpecialistsPage({ searchParams }) {
         },
       ]}
     >
-      <div className="rounded-2xl border border-cyan-300/20 bg-[#040c1d]/80 p-5">
-        <p className="text-xs font-semibold tracking-wider text-cyan-300 uppercase">
+      <div className="rounded-2xl border border-border bg-muted/50 p-5 dark:border-cyan-300/20 dark:bg-[#040c1d]/80">
+        <p className="text-xs font-semibold tracking-wider text-[#285b85] uppercase dark:text-cyan-300">
           Current Search Parameters
         </p>
         {hasFilters ? (
           <div className="mt-3 flex flex-wrap gap-3 text-sm">
             {specialty ? (
-              <span className="rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-3.5 py-1.5 text-cyan-100">
-                Specialty: <strong className="font-semibold text-white">{specialty}</strong>
+              <span className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-slate-700 dark:border-cyan-300/25 dark:bg-cyan-400/10 dark:text-cyan-100">
+                Specialty:{" "}
+                <strong className="font-semibold text-foreground dark:text-white">{specialty}</strong>
               </span>
             ) : null}
             {city ? (
-              <span className="rounded-xl border border-cyan-300/25 bg-cyan-400/10 px-3.5 py-1.5 text-cyan-100">
-                City: <strong className="font-semibold text-white">{city}</strong>
+              <span className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-slate-700 dark:border-cyan-300/25 dark:bg-cyan-400/10 dark:text-cyan-100">
+                City:{" "}
+                <strong className="font-semibold text-foreground dark:text-white">{city}</strong>
               </span>
             ) : null}
           </div>
         ) : (
-          <p className="mt-2 text-sm text-slate-300">
+          <p className="mt-2 text-sm text-muted-foreground">
             No search filters applied yet. Use the Hero search bar on Home or wait for the live
             specialist catalog integration.
           </p>

@@ -29,12 +29,17 @@ export default function AiHealthAssistantPage() {
         },
       ]}
     >
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-300/25 bg-amber-400/10 p-4 text-sm text-amber-100">
-        <ShieldAlert className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-300/25 dark:bg-amber-400/10 dark:text-amber-100">
+        <ShieldAlert
+          className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-300"
+          aria-hidden="true"
+        />
         <p className="leading-relaxed">
-          <strong className="font-semibold text-white">Medical Safety Notice:</strong> AI health
-          guidance is informational only and does not replace professional medical diagnosis,
-          emergency care, or clinical advice from a qualified physician.
+          <strong className="font-semibold text-amber-950 dark:text-white">
+            Medical Safety Notice:
+          </strong>{" "}
+          AI health guidance is informational only and does not replace professional medical
+          diagnosis, emergency care, or clinical advice from a qualified physician.
         </p>
       </div>
     </PagePlaceholder>

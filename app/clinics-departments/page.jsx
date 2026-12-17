@@ -46,10 +46,12 @@ export default function ClinicsDepartmentsPage() {
         {DEPARTMENTS.map((dept) => (
           <article
             key={dept.title}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-cyan-300/30"
+            className="rounded-2xl border border-border bg-muted/45 p-5 transition-colors hover:border-sky-400/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-cyan-300/30"
           >
-            <h2 className="text-base font-semibold text-cyan-200">{dept.title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-slate-300/90">{dept.detail}</p>
+            <h2 className="text-base font-semibold text-[#285b85] dark:text-cyan-200">
+              {dept.title}
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{dept.detail}</p>
           </article>
         ))}
       </div>
