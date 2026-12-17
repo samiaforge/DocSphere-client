@@ -91,7 +91,7 @@ export function HeroSection() {
             className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]"
           >
             Healthcare{" "}
-            <span className="bg-gradient-to-r from-cyan-300 via-sky-200 to-teal-300 bg-clip-text text-transparent">
+            <span className="text-[#285b85]">
               Beyond Boundaries
             </span>
           </h1>
@@ -107,16 +107,16 @@ export function HeroSection() {
             onSubmit={handleSearch}
             role="search"
             aria-label="Search medical specialists"
-            className="mt-8 rounded-2xl border border-cyan-300/22 bg-[#07152c]/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-cyan-300/45 sm:p-2.5"
+            className="mt-8 rounded-2xl border border-[#3b7cb1] bg-white/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-[#3b7cb1] sm:p-2.5"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto] md:items-center">
               {/* Specialty Input */}
-              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-cyan-400/50 focus-within:bg-white/[0.07]">
+              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-[#539dd9]  focus-within:bg-white/[0.07]">
                 <Stethoscope
                   className="mr-2.5 size-4 shrink-0 text-cyan-300"
                   aria-hidden="true"
                 />
-                <label htmlFor="hero-specialty" className="sr-only">
+                <label htmlFor="hero-specialty" className="sr-only border-[#3b7cb1] border-2">
                   Specialty
                 </label>
                 <input
@@ -128,7 +128,7 @@ export function HeroSection() {
                   onChange={(event) => setSpecialty(event.target.value)}
                   placeholder="Specialty (e.g., Cardiology)"
                   autoComplete="off"
-                  className="h-12 w-full bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
+                  className="h-12 w-full bg-transparent  text-sm text-black placeholder:text-slate-400 focus:outline-none"
                 />
                 <datalist id="hero-specialty-options">
                   {SPECIALTY_SUGGESTIONS.map((item) => (
@@ -138,7 +138,7 @@ export function HeroSection() {
               </div>
 
               {/* City Input */}
-              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-cyan-400/50 focus-within:bg-white/[0.07]">
+              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-[#539dd9] focus-within:bg-white/[0.07]">
                 <MapPin className="mr-2.5 size-4 shrink-0 text-cyan-300" aria-hidden="true" />
                 <label htmlFor="hero-city" className="sr-only">
                   City

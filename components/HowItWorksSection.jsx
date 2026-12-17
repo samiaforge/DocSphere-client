@@ -45,7 +45,7 @@ export function HowItWorksSection() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.18em] text-cyan-300 uppercase">
+          <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
             How It Works
           </p>
           <h2
