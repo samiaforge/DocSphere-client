@@ -46,7 +46,7 @@ export function HeroSection() {
     >
       {/* Background Banner Image */}
       <Image
-        src="/banner.jpeg"
+        src="/hero.jpeg"
         alt="Futuristic molecular DNA helix medical background"
         fill
         priority
@@ -91,7 +91,7 @@ export function HeroSection() {
             className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]"
           >
             Healthcare{" "}
-            <span className="text-[#285b85]">
+            <span className="text-[#0b2c49]">
               Beyond Boundaries
             </span>
           </h1>
@@ -107,7 +107,7 @@ export function HeroSection() {
             onSubmit={handleSearch}
             role="search"
             aria-label="Search medical specialists"
-            className="mt-8 rounded-2xl border border-[#3b7cb1] bg-white/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-[#3b7cb1] sm:p-2.5"
+            className="mt-8 rounded-2xl border  bg-white/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-[#3b7cb1] sm:p-2.5"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto] md:items-center">
               {/* Specialty Input */}
@@ -182,7 +182,7 @@ export function HeroSection() {
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-1.5 font-medium text-slate-300 transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
             >
               <span>Explore how it works</span>
             </a>
