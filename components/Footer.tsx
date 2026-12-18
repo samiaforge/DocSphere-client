@@ -36,14 +36,14 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-5">
             <Link href="/" className="inline-flex items-center">
-              <Image
-                src="/logo.png"
-                alt="DocSphere"
-                width={180}
-                height={80}
-                className="h-11 w-auto object-contain"
-              />
-            </Link>
+  <Image
+    src="/logo.png"
+    alt="DocSphere"
+    width={380}
+    height={280}
+    className="h-16 w-auto object-contain"
+  />
+</Link>
 
             <p className="max-w-xs text-sm leading-7 text-white/85">
               Healthcare Beyond Boundaries. Connecting patients
