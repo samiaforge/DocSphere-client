@@ -10,29 +10,20 @@ import {
 
 interface SpecialistSearchProps {
   departments: string[];
-  onSearch: (filters: {
-    search: string;
-    department: string;
-    city: string;
-    minFee: string;
-    maxFee: string;
-    sort: string;
-  }) => void;
 }
+
+const initialFilters = {
+  search: "",
+  department: "",
+  city: "",
+  minFee: "",
+  maxFee: "",
+  sort: "fee-asc",
+};
 
 export default function SpecialistSearch({
   departments,
-  onSearch,
 }: SpecialistSearchProps) {
-  const initialFilters = {
-    search: "",
-    department: "",
-    city: "",
-    minFee: "",
-    maxFee: "",
-    sort: "fee-asc",
-  };
-
   const [filters, setFilters] = useState(initialFilters);
 
   function handleChange(
@@ -47,12 +38,13 @@ export default function SpecialistSearch({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSearch(filters);
+
+    // Search API/filtering will be implemented later.
+    console.log("Search filters:", filters);
   }
 
   function handleReset() {
-    setFilters(initialFilters);
-    onSearch(initialFilters);
+    setFilters({ ...initialFilters });
   }
 
   const inputClass =
@@ -64,7 +56,6 @@ export default function SpecialistSearch({
   return (
     <section className="w-full bg-white">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-
         {/* Section Heading */}
         <div className="mb-7">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#EAF3F8] px-3.5 py-1.5 text-xs font-semibold text-[#52718C]">
@@ -88,17 +79,17 @@ export default function SpecialistSearch({
           className="rounded-2xl border border-[#DCE5ED] bg-white p-5 shadow-[0_8px_30px_-18px_rgba(23,59,91,0.18)] sm:p-6"
         >
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-12">
-
             {/* Search Specialist */}
             <div className="lg:col-span-4">
-              <label className={labelClass}>
+              <label htmlFor="specialist-search" className={labelClass}>
                 Search Specialist / Clinic
               </label>
 
               <div className="relative">
-                <Search className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#8295A7]" />
+                <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8295A7]" />
 
                 <input
+                  id="specialist-search"
                   type="text"
                   value={filters.search}
                   onChange={(e) =>
@@ -112,11 +103,12 @@ export default function SpecialistSearch({
 
             {/* Department */}
             <div className="lg:col-span-2">
-              <label className={labelClass}>
+              <label htmlFor="department" className={labelClass}>
                 Department
               </label>
 
               <select
+                id="department"
                 value={filters.department}
                 onChange={(e) =>
                   handleChange("department", e.target.value)
@@ -135,11 +127,12 @@ export default function SpecialistSearch({
 
             {/* Location */}
             <div className="lg:col-span-2">
-              <label className={labelClass}>
+              <label htmlFor="city" className={labelClass}>
                 Location / City
               </label>
 
               <input
+                id="city"
                 type="text"
                 value={filters.city}
                 onChange={(e) =>
@@ -152,11 +145,12 @@ export default function SpecialistSearch({
 
             {/* Minimum Fee */}
             <div className="lg:col-span-1">
-              <label className={labelClass}>
+              <label htmlFor="min-fee" className={labelClass}>
                 Min Fee
               </label>
 
               <input
+                id="min-fee"
                 type="number"
                 min="0"
                 value={filters.minFee}
@@ -170,11 +164,12 @@ export default function SpecialistSearch({
 
             {/* Maximum Fee */}
             <div className="lg:col-span-1">
-              <label className={labelClass}>
+              <label htmlFor="max-fee" className={labelClass}>
                 Max Fee
               </label>
 
               <input
+                id="max-fee"
                 type="number"
                 min="0"
                 value={filters.maxFee}
@@ -188,11 +183,12 @@ export default function SpecialistSearch({
 
             {/* Sort */}
             <div className="lg:col-span-2">
-              <label className={labelClass}>
+              <label htmlFor="sort" className={labelClass}>
                 Sort By
               </label>
 
               <select
+                id="sort"
                 value={filters.sort}
                 onChange={(e) =>
                   handleChange("sort", e.target.value)
