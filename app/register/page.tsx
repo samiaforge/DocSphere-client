@@ -477,16 +477,7 @@ return (
             </button>
           </div>
 
-          {role === "operator" && (
-            <div className="mb-5 rounded-xl border border-[#BFE7EE] bg-[#F2FBFD] p-4">
-              <p className="text-sm font-semibold text-[#173B5B]">
-                Doctor application (not immediate doctor access)
-              </p>
-              <p className="mt-2 text-xs leading-5 text-[#52718C]">
-                Submitting this form creates your DocSphere account with the default Patient role and sends your doctor application for review. Doctor access is granted only after profile completion, license submission, and Admin approval.
-              </p>
-            </div>
-          )}
+         
 
           {/* Google Sign In */}
           <button
@@ -505,7 +496,7 @@ return (
 
           <p className="mt-3 text-xs text-[#52718C]">
             {role === "operator"
-              ? "Google sign-in creates your account only. You'll still need to submit this doctor application for Admin review."
+              ? "Create your account with google."
               : "Google sign-in creates a standard DocSphere account."}
           </p>
 
