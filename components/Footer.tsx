@@ -29,23 +29,28 @@ const companyLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#52718C] text-white">
-      <div className="mx-auto max-w-7xl px-6 pt-14 pb-8 lg:px-8">
+    <footer className="relative overflow-hidden border-t border-cyan-300/15 bg-gradient-to-br from-[#030917] via-[#0b2c49] to-[#102f49] text-white">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(34,211,238,0.16),transparent_55%)]"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-6 pt-14 pb-8 lg:px-8">
         {/* Main Footer */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-5">
             <Link href="/" className="inline-flex items-center">
-  <Image
-    src="/logo.png"
-    alt="DocSphere"
-    width={380}
-    height={280}
-    className="h-16 w-auto object-contain"
-  />
-</Link>
+              <Image
+                src="/logo.png"
+                alt="DocSphere"
+                width={380}
+                height={280}
+                className="h-16 w-auto object-contain brightness-0 invert"
+              />
+            </Link>
 
-            <p className="max-w-xs text-sm leading-7 text-white/85">
+            <p className="max-w-xs text-sm leading-7 text-slate-200/75">
               Healthcare Beyond Boundaries. Connecting patients
               with trusted medical specialists through accessible
               and intelligent healthcare services.
@@ -54,7 +59,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-5 text-base font-semibold">
+            <h3 className="mb-5 text-base font-semibold text-cyan-100">
               Quick Links
             </h3>
 
@@ -63,7 +68,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-white/80 transition-colors hover:text-white"
+                    className="text-sm text-slate-200/75 transition-colors hover:text-cyan-200"
                   >
                     {link.label}
                   </Link>
@@ -74,7 +79,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="mb-5 text-base font-semibold">
+            <h3 className="mb-5 text-base font-semibold text-cyan-100">
               Company
             </h3>
 
@@ -83,7 +88,7 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-white/80 transition-colors hover:text-white"
+                    className="text-sm text-slate-200/75 transition-colors hover:text-cyan-200"
                   >
                     {link.label}
                   </Link>
@@ -94,29 +99,29 @@ export default function Footer() {
 
           {/* Contact & Social */}
           <div>
-            <h3 className="mb-5 text-base font-semibold">
+            <h3 className="mb-5 text-base font-semibold text-cyan-100">
               Get in Touch
             </h3>
 
-            <div className="space-y-4 text-sm text-white/85">
+            <div className="space-y-4 text-sm text-slate-200/75">
               <div className="flex items-center gap-3">
-                <Mail size={17} />
+                <Mail size={17} className="shrink-0 text-cyan-300" />
                 <span>support@docsphere.com</span>
               </div>
 
               <div className="flex items-center gap-3">
-                <Phone size={17} />
+                <Phone size={17} className="shrink-0 text-cyan-300" />
                 <span>Contact support for assistance</span>
               </div>
 
               <div className="flex items-center gap-3">
-                <MapPin size={17} />
+                <MapPin size={17} className="shrink-0 text-cyan-300" />
                 <span>Healthcare Beyond Boundaries</span>
               </div>
             </div>
 
             <div className="mt-6">
-              <h4 className="mb-3 text-sm font-semibold">
+              <h4 className="mb-3 text-sm font-semibold text-cyan-100">
                 Follow Us
               </h4>
 
@@ -126,7 +131,7 @@ export default function Footer() {
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Facebook"
-    className="rounded-full border border-white/25 p-2.5 transition-colors hover:bg-white/15"
+    className="rounded-full border border-cyan-200/25 bg-white/[0.04] p-2.5 text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
   >
     <FontAwesomeIcon icon={faFacebookF} className="h-[17px] w-[17px]" />
   </a>
@@ -136,7 +141,7 @@ export default function Footer() {
     target="_blank"
     rel="noopener noreferrer"
     aria-label="Instagram"
-    className="rounded-full border border-white/25 p-2.5 transition-colors hover:bg-white/15"
+    className="rounded-full border border-cyan-200/25 bg-white/[0.04] p-2.5 text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
   >
     <FontAwesomeIcon icon={faInstagram} className="h-[17px] w-[17px]" />
   </a>
@@ -146,7 +151,7 @@ export default function Footer() {
     target="_blank"
     rel="noopener noreferrer"
     aria-label="LinkedIn"
-    className="rounded-full border border-white/25 p-2.5 transition-colors hover:bg-white/15"
+    className="rounded-full border border-cyan-200/25 bg-white/[0.04] p-2.5 text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
   >
     <FontAwesomeIcon icon={faLinkedinIn} className="h-[17px] w-[17px]" />
   </a>
@@ -156,7 +161,7 @@ export default function Footer() {
     target="_blank"
     rel="noopener noreferrer"
     aria-label="X"
-    className="rounded-full border border-white/25 p-2.5 transition-colors hover:bg-white/15"
+    className="rounded-full border border-cyan-200/25 bg-white/[0.04] p-2.5 text-cyan-100 transition-colors hover:border-cyan-300/60 hover:bg-cyan-300/15 hover:text-white"
   >
     <FontAwesomeIcon icon={faXTwitter} className="h-[17px] w-[17px]" />
   </a>
@@ -168,12 +173,12 @@ export default function Footer() {
         
 
         {/* Copyright */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/20 pt-6 text-center sm:flex-row sm:text-left">
-          <p className="text-xs text-white/75">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-cyan-100/15 pt-6 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-slate-300/70">
             © {new Date().getFullYear()} DocSphere. All rights reserved.
           </p>
 
-          <p className="text-xs text-white/75">
+          <p className="text-xs text-slate-300/70">
             Healthcare Beyond Boundaries.
           </p>
         </div>

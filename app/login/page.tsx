@@ -1,10 +1,9 @@
+﻿"use client";
 
-"use client";
-
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import {
@@ -15,30 +14,83 @@ import {
   EyeOff,
   LogIn,
   ShieldCheck,
+  UserRound,
+  Stethoscope,
+  Shield,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { authClient, useSession } from "@/lib/auth-client";
+import { normalizeRole, type UserRole } from "@/lib/auth-role";
 
-type DemoRole = "Patient" | "Doctor" | "Admin";
-
-const DEMO_CREDENTIALS: {
-  role: DemoRole;
-  email: string;
-  password: string;
-}[] = [
-  { role: "Patient", email: "", password: "" },
-  { role: "Doctor", email: "", password: "" },
-  { role: "Admin", email: "", password: "" },
+const ROLE_OPTIONS: Array<{
+  value: UserRole;
+  label: string;
+  hint: string;
+  icon: typeof UserRound;
+}> = [
+  { value: "user", label: "Patient", hint: "User account", icon: UserRound },
+  {
+    value: "operator",
+    label: "Doctor / Specialist",
+    hint: "Doctor account",
+    icon: Stethoscope,
+  },
+  { value: "admin", label: "Admin", hint: "Admin account", icon: Shield },
 ];
 
-export default function LoginPage() {
+type ToastState = {
+  type: "success" | "error";
+  message: string;
+} | null;
+
+function safeNextPath(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return "/";
+  }
+  return value;
+}
+
+function roleLabel(role: UserRole) {
+  const found = ROLE_OPTIONS.find((item) => item.value === role);
+  return found?.label ?? "selected role";
+}
+
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
+  const { data: session, isPending: sessionPending } = useSession();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [selectedRole, setSelectedRole] = useState<UserRole>("user");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
+  const [toast, setToast] = useState<ToastState>(null);
+  const redirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  // Handles Google OAuth return (and any already-authenticated visit): verify actual role
+  // from the real Better Auth session and continue to the intended destination.
+  useEffect(() => {
+    if (sessionPending || redirectedRef.current) return;
+    const actualRole = normalizeRole(session?.user?.role);
+    if (!actualRole) return;
+
+    redirectedRef.current = true;
+    router.replace(nextPath);
+    router.refresh();
+  }, [session, sessionPending, nextPath, router]);
+
+  const showToast = (nextToast: Exclude<ToastState, null>) => {
+    setToast(nextToast);
+  };
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,20 +99,44 @@ export default function LoginPage() {
 
     try {
       const result = await authClient.signIn.email({
-        email,
+        email: email.trim(),
         password,
-        callbackURL: "/",
       });
 
       if (result.error) {
-        setError(result.error.message || "Invalid email or password.");
+        const message = "Invalid email or password. Please try again.";
+        setError(message);
         return;
       }
 
-      router.push("/");
-      router.refresh();
+      // Verify actual role from the authenticated Better Auth session (never trust form selection).
+      const sessionResult = await authClient.getSession();
+      const actualRole = normalizeRole(sessionResult.data?.user?.role);
+
+      if (sessionResult.error || !actualRole) {
+        await authClient.signOut().catch(() => undefined);
+        const message = "Unable to verify your account role. Please try again.";
+        setError(message);
+        return;
+      }
+
+      if (actualRole !== selectedRole) {
+        // Do not allow access under the wrong selected role/dashboard context.
+        await authClient.signOut().catch(() => undefined);
+        const message = `This account is not registered as a ${roleLabel(selectedRole)}. Please select the correct role.`;
+        setError(message);
+        return;
+      }
+
+      showToast({ type: "success", message: "Login successful!" });
+      window.setTimeout(() => {
+        router.push(nextPath);
+        router.refresh();
+      }, 450);
+      return;
     } catch {
-      setError("Something went wrong. Please try again.");
+      const message = "Invalid email or password. Please try again.";
+      setError(message);
     } finally {
       setIsLoading(false);
     }
@@ -71,44 +147,49 @@ export default function LoginPage() {
     setGoogleLoading(true);
 
     try {
+      // Google OAuth has no role selector; after OAuth return the session effect above
+      // verifies the actual authenticated role and continues to the intended destination.
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: `/login?next=${encodeURIComponent(nextPath)}`,
       });
 
       if (result.error) {
-        setError(result.error.message || "Google sign-in failed.");
+        const message = result.error.message || "Google sign-in failed.";
+        setError(message);
         setGoogleLoading(false);
       }
     } catch {
-      setError("Unable to continue with Google.");
+      const message = "Unable to continue with Google.";
+      setError(message);
       setGoogleLoading(false);
     }
   };
 
-  const handleDemoLogin = (role: DemoRole) => {
-    const credentials = DEMO_CREDENTIALS.find(
-      (item) => item.role === role
-    );
-
-    if (!credentials?.email || !credentials?.password) return;
-
-    setEmail(credentials.email);
-    setPassword(credentials.password);
-    setError("");
-  };
-
-  const hasDemoCredentials = DEMO_CREDENTIALS.some(
-    (item) => item.email && item.password
-  );
-
   return (
     <main className="min-h-screen bg-[#F2F6FA] p-3 sm:p-5 lg:p-8">
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-7xl overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_-25px_rgba(23,59,91,0.18)] sm:min-h-[calc(100vh-40px)] lg:grid-cols-2 lg:sm:min-h-[calc(100vh-64px)]">
+      {toast && (
+        <div
+          className="pointer-events-none fixed right-4 top-4 z-[100] w-[min(92vw,380px)]"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div
+            role={toast.type === "error" ? "alert" : "status"}
+            className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm shadow-lg ${
+              toast.type === "success"
+                ? "border-green-200 bg-green-50 text-green-800"
+                : "border-red-200 bg-red-50 text-red-700"
+            }`}
+          >
+            {toast.message}
+          </div>
+        </div>
+      )}
 
+      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-7xl overflow-hidden rounded-3xl bg-white shadow-[0_20px_70px_-25px_rgba(23,59,91,0.18)] sm:min-h-[calc(100vh-40px)] lg:grid-cols-2 lg:sm:min-h-[calc(100vh-64px)]">
         {/* Left Image Section */}
         <section className="relative hidden min-h-[650px] overflow-hidden lg:block">
-
           <Image
             src="/download.jpeg"
             alt="Healthcare professional"
@@ -123,7 +204,6 @@ export default function LoginPage() {
 
           {/* Content */}
           <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-14">
-
             <Link href="/" className="inline-flex w-fit items-center">
               <Image
                 src="/logo.png"
@@ -145,14 +225,12 @@ export default function LoginPage() {
 
               <h1 className="text-4xl font-bold leading-tight text-white xl:text-5xl">
                 Your Healthcare Journey,
-                <span className="block text-[#BCEAF0]">
-                  Connected.
-                </span>
+                <span className="block text-[#BCEAF0]">Connected.</span>
               </h1>
 
               <p className="mt-6 max-w-md text-base leading-8 text-white/75">
-                Access healthcare resources, explore specialists,
-                and manage your healthcare journey through DocSphere.
+                Access healthcare resources, explore specialists, and manage your
+                healthcare journey through DocSphere.
               </p>
             </div>
 
@@ -162,9 +240,7 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-white">
-                  Your account matters
-                </p>
+                <p className="text-sm font-semibold text-white">Your account matters</p>
                 <p className="text-xs text-white/60">
                   Secure access to your DocSphere account
                 </p>
@@ -175,14 +251,9 @@ export default function LoginPage() {
 
         {/* Right Login Section */}
         <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
-
           <div className="w-full max-w-md">
-
             {/* Mobile Logo */}
-            <Link
-              href="/"
-              className="mb-10 flex justify-center lg:hidden"
-            >
+            <Link href="/" className="mb-10 flex justify-center lg:hidden">
               <Image
                 src="/logo.png"
                 alt="DocSphere"
@@ -203,20 +274,55 @@ export default function LoginPage() {
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-[#71869A]">
-                Sign in to your DocSphere account and continue
-                your healthcare journey.
+                Sign in to your DocSphere account and continue your healthcare journey.
               </p>
             </div>
 
             {/* Login Form */}
             <form onSubmit={handleLogin} className="space-y-5">
+              {/* Role Selector */}
+              <div className="space-y-2">
+                <p className="text-sm font-semibold text-[#29465E]">Sign in as</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {ROLE_OPTIONS.map((option) => {
+                    const Icon = option.icon;
+                    const active = selectedRole === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setSelectedRole(option.value)}
+                        aria-pressed={active}
+                        className={`rounded-xl border px-2 py-3 text-center transition ${
+                          active
+                            ? "border-[#52718C] bg-[#F2F6FA] ring-1 ring-[#52718C]/20"
+                            : "border-[#DCE5ED] bg-white hover:bg-[#F8FAFC]"
+                        }`}
+                      >
+                        <Icon
+                          className={`mx-auto mb-1.5 h-4 w-4 ${
+                            active ? "text-[#173B5B]" : "text-[#52718C]"
+                          }`}
+                        />
+                        <span
+                          className={`block text-xs font-semibold leading-tight ${
+                            active ? "text-[#173B5B]" : "text-[#35516A]"
+                          }`}
+                        >
+                          {option.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] leading-4 text-[#71869A]">
+                  Select the role registered on this account. Access is verified against your actual account role.
+                </p>
+              </div>
 
               {/* Email */}
               <div className="space-y-2">
-                <label
-                  htmlFor="email"
-                  className="text-sm font-semibold text-[#29465E]"
-                >
+                <label htmlFor="email" className="text-sm font-semibold text-[#29465E]">
                   Email Address
                 </label>
 
@@ -307,9 +413,7 @@ export default function LoginPage() {
             {/* Divider */}
             <div className="my-6 flex items-center gap-4">
               <div className="h-px flex-1 bg-[#DCE5ED]" />
-              <span className="text-xs font-semibold text-[#91A1AF]">
-                OR
-              </span>
+              <span className="text-xs font-semibold text-[#91A1AF]">OR</span>
               <div className="h-px flex-1 bg-[#DCE5ED]" />
             </div>
 
@@ -320,55 +424,42 @@ export default function LoginPage() {
               disabled={isLoading || googleLoading}
               className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#DCE5ED] bg-white text-sm font-semibold text-[#29465E] transition hover:bg-[#F7F9FB] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <FontAwesomeIcon
-                icon={faGoogle}
-                className="size-4"
-              />
-              {googleLoading
-                ? "Connecting..."
-                : "Continue with Google"}
+              <FontAwesomeIcon icon={faGoogle} className="size-4" />
+              {googleLoading ? "Connecting..." : "Continue with Google"}
             </button>
 
-            {/* Quick Demo Credentials */}
-            <div className="mt-7 rounded-2xl border border-[#E5EBF0] bg-[#F5F8FA] p-4">
-
-              <div className="mb-3 flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#71869A]">
-                  Quick Demo Credentials
-                </p>
-               
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                {DEMO_CREDENTIALS.map((item) => (
-                  <button
-                    key={item.role}
-                    type="button"
-                    onClick={() => handleDemoLogin(item.role)}
-                    className="rounded-lg border border-[#DCE5ED] bg-white px-2 py-2.5 text-xs font-semibold text-[#52718C] transition hover:border-[#52718C] hover:bg-[#EAF1F7] "
-                  >
-                    {item.role}
-                  </button>
-                ))}
-              </div>
-
-             
-            </div>
+            <p className="mt-4 text-center text-xs leading-5 text-[#71869A]">
+              Google sign-in uses your actual account role. You&apos;ll be redirected after authentication.
+            </p>
 
             {/* Register Link */}
             <p className="mt-7 text-center text-sm text-[#71869A]">
               Do not have an account?{" "}
               <Link
-                href="/register"
+                href={
+                  nextPath === "/"
+                    ? "/register"
+                    : `/register?next=${encodeURIComponent(nextPath)}`
+                }
                 className="font-bold text-[#52718C] transition hover:text-[#173B5B]"
               >
                 Register here
               </Link>
             </p>
-
           </div>
         </section>
       </div>
     </main>
   );
 }
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F2F6FA]" />}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+
+

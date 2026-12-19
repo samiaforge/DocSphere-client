@@ -1,41 +1,21 @@
 import { adminClient, jwtClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import {
-  adminAc,
-  defaultStatements,
-  userAc,
-} from "better-auth/plugins/admin/access";
-import { createAccessControl } from "better-auth/plugins/access";
 
-const accessControl = createAccessControl(defaultStatements);
-
-const userRole = accessControl.newRole({
-  ...userAc.statements,
-});
-
-const operatorRole = accessControl.newRole({
-  user: [],
-  session: [],
-});
-
-const adminRole = accessControl.newRole({
-  ...adminAc.statements,
-});
+import { authAccessControl, authRoles } from "./auth-access";
+import { sharedAuthOptions } from "./auth-options";
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? process.env.BETTER_AUTH_URL,
   fetchOptions: {
     credentials: "include",
   },
+  // Type-only bridge to the shared server options. No server-only config is imported.
+  $InferAuth: sharedAuthOptions,
   plugins: [
     jwtClient(),
     adminClient({
-      ac: accessControl,
-      roles: {
-        admin: adminRole,
-        operator: operatorRole,
-        user: userRole,
-      },
+      ac: authAccessControl,
+      roles: authRoles,
     }),
   ],
 });

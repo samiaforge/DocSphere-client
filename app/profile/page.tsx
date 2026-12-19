@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Mail, Shield, UserRound } from "lucide-react";
 
 import { useSession } from "@/lib/auth-client";
+import { normalizeRole, type UserRole } from "@/lib/auth-role";
 
 function getInitials(name?: string | null, email?: string | null) {
   const source = (name || email || "U").trim();
@@ -13,7 +14,7 @@ function getInitials(name?: string | null, email?: string | null) {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
-function roleLabel(role: unknown) {
+function roleLabel(role: UserRole | null | undefined) {
   if (role === "admin") return "Admin";
   if (role === "operator") return "Doctor / Operator";
   return "Patient (User)";
@@ -21,9 +22,7 @@ function roleLabel(role: unknown) {
 
 export default function ProfilePage() {
   const { data: session, isPending } = useSession();
-  const user = session?.user as
-    | { name?: string | null; email?: string | null; image?: string | null; role?: unknown }
-    | undefined;
+  const user = session?.user;
 
   return (
     <main className="min-h-screen bg-[#F2F6FA] px-4 pb-12 pt-28 sm:px-6 lg:px-8">
@@ -113,7 +112,7 @@ export default function ProfilePage() {
                     <p className="text-sm font-semibold">Account Role</p>
                   </div>
                   <p className="mt-2 text-sm text-[#52718C]">
-                    {isPending ? "Loading..." : roleLabel(user?.role)}
+                    {isPending ? "Loading..." : roleLabel(normalizeRole(user?.role))}
                   </p>
                   <p className="mt-2 text-xs leading-5 text-[#6B8298]">
                     Role-based access is managed by the system. Doctor access requires application review and Admin approval.

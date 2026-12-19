@@ -8,6 +8,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide
 
 import { Button } from "@/components/ui/button";
 import { authClient, useSession } from "@/lib/auth-client";
+import { normalizeRole, type UserRole } from "@/lib/auth-role";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -40,7 +41,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const PROFILE_ROUTE = "/profile";
 
-function getDashboardRoute(role: unknown) {
+function getDashboardRoute(role: UserRole | null) {
   if (role === "admin") return "/dashboard/admin";
   if (role === "operator") return "/dashboard/operator";
   return "/dashboard/patient";
@@ -136,7 +137,7 @@ export function Navbar() {
   const mobileMenuOpen = openForPath === pathname;
   const user = session?.user;
   const isAuthenticated = !!user;
-  const role = (user as { role?: unknown } | undefined)?.role;
+  const role = normalizeRole(user?.role);
   const dashboardRoute = getDashboardRoute(role);
 
   const closeMobileMenu = React.useCallback(() => {
