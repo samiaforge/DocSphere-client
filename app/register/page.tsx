@@ -1,5 +1,4 @@
-
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -28,7 +27,7 @@ const departments = [
   "Dermatology",
   "Orthopedics",
   "General Medicine",
-];
+] as const;
 
 function safeNextPath(value: string | null) {
   if (!value || !value.startsWith("/") || value.startsWith("//")) {
@@ -36,6 +35,90 @@ function safeNextPath(value: string | null) {
   }
 
   return value;
+}
+
+function getApiBaseUrl() {
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return "http://localhost:5000";
+}
+
+function toRootRelativePublicPath(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  if (trimmed.includes("\\") || trimmed.includes("://") || trimmed.includes("..")) {
+    return null;
+  }
+  if (!/^\/[A-Za-z0-9/_\-.]+$/.test(trimmed)) return null;
+  if (!/\.(png|jpg|jpeg|webp|avif|gif|svg)$/i.test(trimmed)) return null;
+  return trimmed;
+}
+
+async function getVerifiedSessionUserId() {
+  const sessionResult = await authClient.getSession();
+  const userId = sessionResult.data?.user?.id;
+  if (sessionResult.error || typeof userId !== "string" || !userId.trim()) {
+    return null;
+  }
+  return userId;
+}
+
+async function createDoctorProfileAfterSignup(payload: {
+  department: string;
+  specialtyTitle: string;
+  qualifications: string[];
+  yearsOfExperience: number;
+  professionalDescription: string;
+  consultationFeeBDT: number;
+  medicalLicenseNumber: string;
+  profileImagePath?: string;
+  city: string;
+  clinicAffiliation?: string;
+}) {
+  const tokenResult = await authClient.token();
+  const token = tokenResult.data?.token;
+  if (tokenResult.error || !token) {
+    throw new Error(
+      "Account was created, but the doctor profile could not be created because an authentication token was unavailable. Please sign in and complete your doctor profile.",
+    );
+  }
+
+  const response = await fetch(`${getApiBaseUrl()}/api/doctors`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  let result: unknown = null;
+  try {
+    result = await response.json();
+  } catch {
+    result = null;
+  }
+
+  if (!response.ok) {
+    const message =
+      typeof result === "object" &&
+      result !== null &&
+      "message" in result &&
+      typeof (result as { message?: unknown }).message === "string"
+        ? (result as { message: string }).message
+        : "Account was created, but doctor profile creation failed. Please sign in and try again.";
+    const details =
+      typeof result === "object" &&
+      result !== null &&
+      "errors" in result &&
+      Array.isArray((result as { errors?: unknown }).errors)
+        ? ((result as { errors: unknown[] }).errors.filter(
+            (item): item is string => typeof item === "string",
+          ))
+        : [];
+    throw new Error(details.length > 0 ? `${message} ${details.join(" ")}` : message);
+  }
 }
 
 function RegisterPageContent() {
@@ -51,18 +134,22 @@ function RegisterPageContent() {
   const [imageUrl, setImageUrl] = useState("");
 
   // Doctor credentials
-  const [department, setDepartment] = useState("Cardiology");
+  const [department, setDepartment] = useState<(typeof departments)[number]>("Cardiology");
   const [specialtyTitle, setSpecialtyTitle] = useState("");
   const [licenseNumber, setLicenseNumber] = useState("");
   const [consultationFee, setConsultationFee] = useState("");
   const [clinicAffiliation, setClinicAffiliation] = useState("");
   const [city, setCity] = useState("");
+  const [yearsOfExperience, setYearsOfExperience] = useState("");
+  const [qualifications, setQualifications] = useState("");
+  const [professionalDescription, setProfessionalDescription] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   async function handleImageUpload(
     event: React.ChangeEvent<HTMLInputElement>
@@ -117,6 +204,7 @@ function RegisterPageContent() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSuccessMessage(null);
 
     if (!/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
       setError(
@@ -130,9 +218,38 @@ function RegisterPageContent() {
         !specialtyTitle.trim() ||
         !licenseNumber.trim() ||
         !consultationFee ||
-        !city.trim()
+        !city.trim() ||
+        !yearsOfExperience.trim() ||
+        !qualifications.trim() ||
+        !professionalDescription.trim()
       ) {
         setError("Please complete all required specialist credentials.");
+        return;
+      }
+
+      const fee = Number(consultationFee);
+      if (!Number.isFinite(fee) || fee < 0) {
+        setError("Consultation fee must be a valid number.");
+        return;
+      }
+
+      const experience = Number(yearsOfExperience);
+      if (!Number.isInteger(experience) || experience < 0 || experience > 80) {
+        setError("Years of experience must be a whole number between 0 and 80.");
+        return;
+      }
+
+      const qualificationItems = qualifications
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      if (qualificationItems.length === 0) {
+        setError("Please provide at least one qualification.");
+        return;
+      }
+
+      if (professionalDescription.trim().length < 20) {
+        setError("Professional description must be at least 20 characters.");
         return;
       }
     }
@@ -140,9 +257,8 @@ function RegisterPageContent() {
     setLoading(true);
 
     try {
-      // Core Better Auth registration.
-      // Additional profile fields require matching Better Auth
-      // additionalFields configuration on the server.
+      // Core Better Auth registration (creates the user account).
+      // Do not send role/userId for authorization; server defaults role to "user".
       const { error: signUpError } = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim(),
@@ -156,10 +272,70 @@ function RegisterPageContent() {
         return;
       }
 
+      const verifiedUserId = await getVerifiedSessionUserId();
+      if (!verifiedUserId) {
+        setError(
+          "Account was created, but the session could not be verified. Please sign in and continue.",
+        );
+        return;
+      }
+
+      if (role === "operator") {
+        const qualificationItems = qualifications
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+        const safeProfileImagePath = toRootRelativePublicPath(imageUrl);
+
+        const payload: {
+          department: string;
+          specialtyTitle: string;
+          qualifications: string[];
+          yearsOfExperience: number;
+          professionalDescription: string;
+          consultationFeeBDT: number;
+          medicalLicenseNumber: string;
+          profileImagePath?: string;
+          city: string;
+          clinicAffiliation?: string;
+        } = {
+          department,
+          specialtyTitle: specialtyTitle.trim(),
+          qualifications: qualificationItems,
+          yearsOfExperience: Number(yearsOfExperience),
+          professionalDescription: professionalDescription.trim(),
+          consultationFeeBDT: Number(consultationFee),
+          medicalLicenseNumber: licenseNumber.trim(),
+          city: city.trim(),
+        };
+
+        if (safeProfileImagePath) {
+          payload.profileImagePath = safeProfileImagePath;
+        }
+
+        const trimmedClinicAffiliation = clinicAffiliation.trim();
+        if (trimmedClinicAffiliation) {
+          payload.clinicAffiliation = trimmedClinicAffiliation;
+        }
+
+        // Phone and external image URLs are collected by the form but are not persisted
+        // by the existing doctor backend schema/validation; supported fields only.
+        await createDoctorProfileAfterSignup(payload);
+
+        setSuccessMessage(
+          "Doctor application submitted successfully. Your account was created with the default Patient role. Doctor access will be available only after profile review and Admin approval."
+        );
+        return;
+      }
+
       router.push(nextPath);
       router.refresh();
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -252,7 +428,9 @@ return (
             </h1>
 
             <p className="mt-2 text-sm leading-6 text-[#52718C]">
-              Register as a Patient or a Doctor / Specialist to get started.
+              {role === "operator"
+                ? "Start a Doctor application with your DocSphere account. Doctor access is granted only after Admin review and approval."
+                : "Register as a Patient, or start a Doctor / Specialist application."}
             </p>
           </div>
 
@@ -293,11 +471,22 @@ return (
                   Doctor / Specialist
                 </span>
                 <span className="mt-1 block text-xs text-[#52718C]">
-                  Submit professional details
+                  Start a doctor application (review required)
                 </span>
               </span>
             </button>
           </div>
+
+          {role === "operator" && (
+            <div className="mb-5 rounded-xl border border-[#BFE7EE] bg-[#F2FBFD] p-4">
+              <p className="text-sm font-semibold text-[#173B5B]">
+                Doctor application (not immediate doctor access)
+              </p>
+              <p className="mt-2 text-xs leading-5 text-[#52718C]">
+                Submitting this form creates your DocSphere account with the default Patient role and sends your doctor application for review. Doctor access is granted only after profile completion, license submission, and Admin approval.
+              </p>
+            </div>
+          )}
 
           {/* Google Sign In */}
           <button
@@ -313,6 +502,12 @@ return (
             )}
             Continue with Google
           </button>
+
+          <p className="mt-3 text-xs text-[#52718C]">
+            {role === "operator"
+              ? "Google sign-in creates your account only. You'll still need to submit this doctor application for Admin review."
+              : "Google sign-in creates a standard DocSphere account."}
+          </p>
 
           <div className="my-5 flex items-center gap-4">
             <div className="h-px flex-1 bg-[#DCE5ED]" />
@@ -459,7 +654,7 @@ return (
                     </span>
                     <select
                       value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
+                      onChange={(e) => setDepartment(e.target.value as (typeof departments)[number])}
                       required
                       className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
                     >
@@ -505,7 +700,7 @@ return (
                     </span>
                     <input
                       type="number"
-                      min="1"
+                      min="0"
                       value={consultationFee}
                       onChange={(e) => setConsultationFee(e.target.value)}
                       required
@@ -516,13 +711,17 @@ return (
 
                   <label className="block">
                     <span className="text-sm font-medium text-[#173B5B]">
-                      Clinic Affiliation
+                      Years of Experience *
                     </span>
                     <input
-                      type="text"
-                      value={clinicAffiliation}
-                      onChange={(e) => setClinicAffiliation(e.target.value)}
-                      placeholder="Clinic or Hospital Name"
+                      type="number"
+                      min="0"
+                      max="80"
+                      step="1"
+                      value={yearsOfExperience}
+                      onChange={(e) => setYearsOfExperience(e.target.value)}
+                      required
+                      placeholder="5"
                       className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
                     />
                   </label>
@@ -540,6 +739,48 @@ return (
                       className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
                     />
                   </label>
+
+                  <label className="block sm:col-span-2">
+                    <span className="text-sm font-medium text-[#173B5B]">
+                      Clinic Affiliation
+                    </span>
+                    <input
+                      type="text"
+                      value={clinicAffiliation}
+                      onChange={(e) => setClinicAffiliation(e.target.value)}
+                      placeholder="Clinic or Hospital Name"
+                      className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
+                    />
+                  </label>
+
+                  <label className="block sm:col-span-2">
+                    <span className="text-sm font-medium text-[#173B5B]">
+                      Qualifications * (comma separated)
+                    </span>
+                    <input
+                      type="text"
+                      value={qualifications}
+                      onChange={(e) => setQualifications(e.target.value)}
+                      required
+                      placeholder="MBBS, FCPS (Cardiology)"
+                      className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
+                    />
+                  </label>
+
+                  <label className="block sm:col-span-2">
+                    <span className="text-sm font-medium text-[#173B5B]">
+                      Professional Description *
+                    </span>
+                    <textarea
+                      value={professionalDescription}
+                      onChange={(e) => setProfessionalDescription(e.target.value)}
+                      required
+                      minLength={20}
+                      rows={4}
+                      placeholder="Briefly describe your experience and areas of care."
+                      className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
+                    />
+                  </label>
                 </div>
               </div>
             )}
@@ -553,19 +794,46 @@ return (
               </p>
             )}
 
+            {successMessage && (
+              <div
+                role="status"
+                className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+              >
+                <p>{successMessage}</p>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      router.push(nextPath);
+                      router.refresh();
+                    }}
+                    className="rounded-md bg-[#173B5B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#102F49]"
+                  >
+                    Continue
+                  </button>
+                  <Link
+                    href={nextPath === "/" ? "/login" : `/login?next=`}
+                    className="rounded-md border border-[#B7D7C2] px-3 py-2 text-xs font-semibold text-[#173B5B] hover:bg-white"
+                  >
+                    Go to Sign in
+                  </Link>
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
-              disabled={loading || googleLoading || uploading}
+              disabled={loading || googleLoading || uploading || !!successMessage}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#08B9D1] px-6 py-3.5 text-sm font-semibold text-[#10364B] transition-colors hover:bg-[#079CB3] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Creating Account...
+                  {role === "operator" ? "Creating account & submitting application..." : "Creating Account..."}
                 </>
               ) : (
                 <>
-                  {role === "operator" ? "Submit Registration" : "Create Account"}
+                  {role === "operator" ? "Submit Doctor Application" : "Create Account"}
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -599,3 +867,8 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
+
+
+
+
+

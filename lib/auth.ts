@@ -4,6 +4,11 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin as adminPlugin, jwt } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access";
+import dns from "node:dns";
+
+
+
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const mongoUri = process.env.BETTER_AUTH_DB_URI;
 if (!mongoUri) {
