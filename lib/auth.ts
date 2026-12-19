@@ -7,7 +7,7 @@ import { sharedAuthOptions } from "./auth-options";
 
 
 
-dns.setServers(["1.1.1.1", "8.8.8.8"]);
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const mongoUri = process.env.BETTER_AUTH_DB_URI;
 if (!mongoUri) {
@@ -22,6 +22,15 @@ export const auth = betterAuth({
     client,
   }),
   ...sharedAuthOptions,
+
+
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      allowDifferentEmails: false,
+    },
+  },
   socialProviders: {
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
