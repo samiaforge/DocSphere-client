@@ -108,7 +108,10 @@ export default async function DoctorDetailsPage({
 
         {/* Full Width Appointment Booking */}
         <div className="mt-8">
-          <AppointmentBooking doctorName={specialist.name || "Doctor"} />
+          <AppointmentBooking
+  doctorName={specialist.name || "Doctor"}
+  doctorId={specialist._id.toString()}
+/>
         </div>
       </div>
     </main>
