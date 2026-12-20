@@ -126,33 +126,33 @@ const patientNav: DashboardNavSection[] = [
   },
 ]
 
-const doctorNav: DashboardNavSection[] = [
+const operatorNav: DashboardNavSection[] = [
   {
     label: "Practice",
     items: [
       {
         title: "Overview",
-        href: "/dashboard/doctor",
+        href: "/dashboard/operator",
         icon: LayoutDashboard,
         description: "Your practice at a glance.",
         exact: true,
       },
       {
         title: "Schedule & Slots",
-        href: "/dashboard/doctor/schedule",
+        href: "/dashboard/operator/schedule",
         icon: CalendarDays,
         description: "Create, edit and remove consultation time slots.",
       },
       {
         title: "Patient Queue",
-        href: "/dashboard/doctor/patients",
+        href: "/dashboard/operator/patients",
         icon: ClipboardList,
         description:
           "Review scheduled patients and update consultation progress.",
       },
       {
         title: "Analytics & Earnings",
-        href: "/dashboard/doctor/analytics",
+        href: "/dashboard/operator/analytics",
         icon: Wallet,
         description: "Track revenue, appointment volume and patient feedback.",
       },
@@ -174,7 +174,7 @@ const doctorNav: DashboardNavSection[] = [
 const dashboardNav: Record<DashboardRole, DashboardNavSection[]> = {
   admin: adminNav,
   patient: patientNav,
-  doctor: doctorNav,
+  operator: operatorNav,
 }
 
 export const dashboardRoleMeta: Record<DashboardRole, DashboardRoleMeta> = {
@@ -192,7 +192,7 @@ export const dashboardRoleMeta: Record<DashboardRole, DashboardRoleMeta> = {
     description:
       "Manage your appointments, payments and care journey from one place.",
   },
-  doctor: {
+  operator: {
     label: "Doctor",
     workspace: "Doctor workspace",
     title: "Doctor dashboard",

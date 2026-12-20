@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
-export type DashboardRole = "admin" | "patient" | "doctor"
+export type DashboardRole = "admin" | "patient" | "operator"
 
 export type DashboardNavItem = {
   title: string

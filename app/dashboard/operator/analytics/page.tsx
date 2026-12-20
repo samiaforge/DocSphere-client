@@ -1,6 +1,6 @@
 import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder"
 
-export default function DoctorAnalyticsPage() {
+export default function OperatorAnalyticsPage() {
   return (
     <DashboardPlaceholder
       title="Analytics & Earnings"

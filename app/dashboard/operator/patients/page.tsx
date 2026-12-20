@@ -1,6 +1,6 @@
 import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder"
 
-export default function DoctorPatientsPage() {
+export default function OperatorPatientsPage() {
   return (
     <DashboardPlaceholder
       title="Patient Queue"

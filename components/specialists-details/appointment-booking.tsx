@@ -11,6 +11,9 @@ import {
   FileText,
 } from "lucide-react";
 
+import { normalizeRole } from "@/lib/auth-role";
+import { useSession } from "@/lib/auth-client";
+
 interface AppointmentBookingProps {
   doctorName: string;
 }
@@ -26,6 +29,19 @@ export function AppointmentBooking({
   const [selectedTime, setSelectedTime] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [reason, setReason] = useState("");
+
+  const { data: session, isPending: isSessionPending } = useSession();
+  const role = normalizeRole(session?.user?.role);
+  const isRestrictedRole = role === "operator" || role === "admin";
+
+  // Booking is only available to authenticated patients (`user` role).
+  const bookingButtonLabel = isSessionPending
+    ? "Checking your account…"
+    : isRestrictedRole
+      ? "Only patients can book appointments"
+      : !session?.user
+        ? "Log in as a patient to book"
+        : "Booking will be available soon";
 
   return (
     <section className="space-y-6 rounded-2xl border bg-card p-5 sm:p-7">
@@ -163,9 +179,15 @@ export function AppointmentBooking({
       <button
         type="button"
         disabled
+        aria-disabled="true"
+        title={
+          isRestrictedRole
+            ? "Doctors and admins cannot book consultation slots."
+            : undefined
+        }
         className="w-full cursor-not-allowed rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground opacity-60"
       >
-        Booking will be available soon
+        {bookingButtonLabel}
       </button>
     </section>
   );
