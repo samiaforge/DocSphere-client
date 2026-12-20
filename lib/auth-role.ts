@@ -1,4 +1,6 @@
-export type UserRole = "user" | "operator" | "admin";
+import type { UserRole } from "@/types/user";
+
+export type { UserRole };
 
 const USER_ROLES = ["user", "operator", "admin"] as const;
 

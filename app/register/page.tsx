@@ -17,8 +17,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
-
-type UserRole = "user" | "operator";
+import type { RegistrationRole } from "@/types/user";
 
 const departments = [
   "Cardiology",
@@ -126,7 +125,7 @@ function RegisterPageContent() {
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
 
-  const [role, setRole] = useState<UserRole>("user");
+  const [role, setRole] = useState<RegistrationRole>("user");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

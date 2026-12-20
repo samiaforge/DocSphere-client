@@ -1,13 +1,8 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import dns from "node:dns";
 
 import { sharedAuthOptions } from "./auth-options";
-
-
-
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const mongoUri = process.env.BETTER_AUTH_DB_URI;
 if (!mongoUri) {

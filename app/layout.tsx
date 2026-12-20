@@ -1,9 +1,11 @@
 
 import { Geist, Geist_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import { SiteChrome } from "@/components/site-chrome";
+import { SiteFooter } from "@/components/site-footer";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({
@@ -22,7 +24,11 @@ export const metadata = {
     "Connect with trusted medical specialists, discover the right healthcare services, and manage your healthcare journey — all in one place.",
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html
       lang="en"
@@ -34,10 +40,14 @@ export default function RootLayout({ children }) {
       )}
       style={{ colorScheme: "light" }}
     >
-      <body className="min-h-screen bg-background text-foreground selection:bg-cyan-500/25">
-        <Navbar />
-        {children}
-        <Footer />
+      <body className="flex min-h-screen flex-col bg-background text-foreground selection:bg-cyan-500/25">
+        <TooltipProvider>
+          <SiteChrome />
+
+          <div className="flex-1">{children}</div>
+
+          <SiteFooter />
+        </TooltipProvider>
       </body>
     </html>
   );
