@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import {
   ArrowRight,
   Upload,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { Toaster } from "@/components/ui/sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
 import type { RegistrationRole } from "@/types/user";
@@ -37,9 +39,11 @@ function safeNextPath(value: string | null) {
 }
 
 function getApiBaseUrl() {
-  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  if (configured) return configured.replace(/\/+$/, "");
-  return "http://localhost:5000";
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!configured) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+  return configured.replace(/\/+$/, "");
 }
 
 function toRootRelativePublicPath(value: string) {
@@ -54,13 +58,106 @@ function toRootRelativePublicPath(value: string) {
   return trimmed;
 }
 
-async function getVerifiedSessionUserId() {
+async function getVerifiedSessionUser() {
   const sessionResult = await authClient.getSession();
-  const userId = sessionResult.data?.user?.id;
+  const user = sessionResult.data?.user;
+  const userId = user?.id;
   if (sessionResult.error || typeof userId !== "string" || !userId.trim()) {
     return null;
   }
-  return userId;
+  return {
+    id: userId,
+    email:
+      typeof user?.email === "string" ? user.email.trim().toLowerCase() : null,
+  };
+}
+
+function isExistingAccountError(error: unknown) {
+  if (typeof error !== "object" || error === null) return false;
+
+  const record = error as { code?: unknown; message?: unknown };
+  if (
+    typeof record.code === "string" &&
+    record.code.toUpperCase().includes("USER_ALREADY_EXISTS")
+  ) {
+    return true;
+  }
+
+  return (
+    typeof record.message === "string" &&
+    /user already exists/i.test(record.message)
+  );
+}
+
+/**
+ * Ensures the doctor applicant is authenticated without creating a second
+ * account. A previous attempt may already have created the Better Auth
+ * account (and session), so retries reuse it or sign in to it and then submit
+ * only the doctor application.
+ */
+async function ensureAccountForDoctorApplication(input: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const existingSession = await getVerifiedSessionUser();
+
+  if (existingSession?.email === normalizedEmail) {
+    return { ok: true };
+  }
+
+  const { error: signUpError } = await authClient.signUp.email({
+    name: input.name,
+    email: input.email,
+    password: input.password,
+  });
+
+  if (!signUpError) {
+    const session = await getVerifiedSessionUser();
+    if (!session) {
+      return {
+        ok: false,
+        message:
+          "Account was created, but the session could not be verified. Please sign in and continue.",
+      };
+    }
+    return { ok: true };
+  }
+
+  if (!isExistingAccountError(signUpError)) {
+    return {
+      ok: false,
+      message:
+        signUpError.message || "Unable to create account. Please try again.",
+    };
+  }
+
+  // The account already exists (e.g. a previous attempt failed while
+  // submitting the application). Sign in instead of creating another one.
+  const { error: signInError } = await authClient.signIn.email({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (signInError) {
+    return {
+      ok: false,
+      message:
+        "An account with this email already exists. Enter its correct password to retry the doctor application, or sign in first.",
+    };
+  }
+
+  const session = await getVerifiedSessionUser();
+  if (!session) {
+    return {
+      ok: false,
+      message:
+        "Sign-in succeeded, but the session could not be verified. Please sign in and continue.",
+    };
+  }
+
+  return { ok: true };
 }
 
 async function createDoctorProfileAfterSignup(payload: {
@@ -83,7 +180,7 @@ async function createDoctorProfileAfterSignup(payload: {
     );
   }
 
-  const response = await fetch(`${getApiBaseUrl()}/api/doctors`, {
+  const response = await fetch(`${getApiBaseUrl()}/specialists`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -148,7 +245,21 @@ function RegisterPageContent() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [doctorApplicationSubmitted, setDoctorApplicationSubmitted] =
+    useState(false);
+
+  // After a successful doctor application, let the success toast show briefly
+  // before sending the user to the home page.
+  useEffect(() => {
+    if (!doctorApplicationSubmitted) return;
+
+    const timer = window.setTimeout(() => {
+      router.push("/");
+      router.refresh();
+    }, 1500);
+
+    return () => window.clearTimeout(timer);
+  }, [doctorApplicationSubmitted, router]);
 
   async function handleImageUpload(
     event: React.ChangeEvent<HTMLInputElement>
@@ -203,7 +314,6 @@ function RegisterPageContent() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setSuccessMessage(null);
 
     if (!/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
       setError(
@@ -256,30 +366,19 @@ function RegisterPageContent() {
     setLoading(true);
 
     try {
-      // Core Better Auth registration (creates the user account).
-      // Do not send role/userId for authorization; server defaults role to "user".
-      const { error: signUpError } = await authClient.signUp.email({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-      });
-
-      if (signUpError) {
-        setError(
-          signUpError.message || "Unable to create account. Please try again."
-        );
-        return;
-      }
-
-      const verifiedUserId = await getVerifiedSessionUserId();
-      if (!verifiedUserId) {
-        setError(
-          "Account was created, but the session could not be verified. Please sign in and continue.",
-        );
-        return;
-      }
-
       if (role === "operator") {
+        // Reuse an account created by an earlier attempt (or sign in to it)
+        // so a retry submits only the doctor application.
+        const account = await ensureAccountForDoctorApplication({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        });
+        if (!account.ok) {
+          setError(account.message);
+          return;
+        }
+
         const qualificationItems = qualifications
           .split(",")
           .map((item) => item.trim())
@@ -321,8 +420,31 @@ function RegisterPageContent() {
         // by the existing doctor backend schema/validation; supported fields only.
         await createDoctorProfileAfterSignup(payload);
 
-        setSuccessMessage(
-          "Doctor application submitted successfully. Your account was created with the default Patient role. Doctor access will be available only after profile review and Admin approval."
+        // Only reached when the application was saved successfully.
+        toast.success("Doctor application submitted successfully.");
+        setDoctorApplicationSubmitted(true);
+        return;
+      }
+
+      // Core Better Auth registration (creates the user account).
+      // Do not send role/userId for authorization; server defaults role to "user".
+      const { error: signUpError } = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+
+      if (signUpError) {
+        setError(
+          signUpError.message || "Unable to create account. Please try again."
+        );
+        return;
+      }
+
+      const verifiedUser = await getVerifiedSessionUser();
+      if (!verifiedUser) {
+        setError(
+          "Account was created, but the session could not be verified. Please sign in and continue.",
         );
         return;
       }
@@ -358,6 +480,7 @@ function RegisterPageContent() {
   
 return (
   <div className="flex min-h-svh items-center justify-center bg-[#F2F6FA] px-4 py-8 sm:px-6 lg:px-8">
+    <Toaster position="top-right" richColors />
     <main className="grid w-full max-w-7xl overflow-hidden rounded-2xl border border-[#DCE5ED] bg-white shadow-xl lg:min-h-[760px] lg:grid-cols-[1fr_1.1fr]">
 
       {/* Left Image Section */}
@@ -784,36 +907,11 @@ return (
               </p>
             )}
 
-            {successMessage && (
-              <div
-                role="status"
-                className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
-              >
-                <p>{successMessage}</p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      router.push(nextPath);
-                      router.refresh();
-                    }}
-                    className="rounded-md bg-[#173B5B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#102F49]"
-                  >
-                    Continue
-                  </button>
-                  <Link
-                    href={nextPath === "/" ? "/login" : `/login?next=`}
-                    className="rounded-md border border-[#B7D7C2] px-3 py-2 text-xs font-semibold text-[#173B5B] hover:bg-white"
-                  >
-                    Go to Sign in
-                  </Link>
-                </div>
-              </div>
-            )}
-
             <button
               type="submit"
-              disabled={loading || googleLoading || uploading || !!successMessage}
+              disabled={
+                loading || googleLoading || uploading || doctorApplicationSubmitted
+              }
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#08B9D1] px-6 py-3.5 text-sm font-semibold text-[#10364B] transition-colors hover:bg-[#079CB3] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (

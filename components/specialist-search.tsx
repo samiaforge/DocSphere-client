@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import DoctorCard from "@/components/doctor-card";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  BadgeCheck,
-  Briefcase,
-  Building2,
   ChevronLeft,
   ChevronRight,
   Loader2,
@@ -489,85 +487,12 @@ export default function SpecialistSearch({
 
               <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                 {results.data.map((specialist) => (
-                  <article
-                    key={specialist._id}
-                    className="flex h-full flex-col rounded-2xl border border-[#DCE5ED] bg-white p-5 shadow-[0_8px_30px_-18px_rgba(23,59,91,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-[#52718C]/40 hover:shadow-lg"
-                  >
-                    <div className="flex items-start gap-3">
-                      <SpecialistAvatar
-                        name={specialist.name}
-                        imagePath={specialist.profileImagePath}
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-2">
-                          <h3 className="truncate text-base font-semibold text-[#173B5B]">
-                            {specialist.name?.trim() || "Specialist"}
-                          </h3>
-
-                          {specialist.isVerifiedBadge && (
-                            <BadgeCheck
-                              className="h-4 w-4 shrink-0 text-[#08B9D1]"
-                              aria-label="Verified specialist"
-                            />
-                          )}
-                        </div>
-
-                        <p className="mt-0.5 text-sm font-medium text-[#52718C]">
-                          {specialist.specialtyTitle}
-                        </p>
-
-                        <span className="mt-2 inline-flex rounded-full bg-[#EAF3F8] px-2.5 py-1 text-xs font-semibold text-[#52718C]">
-                          {specialist.department}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="mt-4 line-clamp-2 text-sm leading-6 text-[#52718C]">
-                      {specialist.professionalDescription}
-                    </p>
-
-                    <div className="mt-4 space-y-2 text-sm text-[#52718C]">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 shrink-0 text-[#8295A7]" />
-                        <span>{specialist.city}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <Briefcase className="h-4 w-4 shrink-0 text-[#8295A7]" />
-                        <span>
-                          {specialist.yearsOfExperience}{" "}
-                          {specialist.yearsOfExperience === 1
-                            ? "year"
-                            : "years"}{" "}
-                          experience
-                        </span>
-                      </div>
-
-                      {specialist.clinicAffiliation && (
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 shrink-0 text-[#8295A7]" />
-                          <span className="truncate">
-                            {specialist.clinicAffiliation}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-auto pt-5">
-                      <div className="flex items-end justify-between gap-3 border-t border-[#EAF0F5] pt-4">
-                        <div>
-                          <p className="text-xs font-medium uppercase tracking-wide text-[#8295A7]">
-                            Consultation Fee
-                          </p>
-                          <p className="mt-1 text-base font-bold text-[#173B5B]">
-                            {formatFee(specialist.consultationFeeBDT)}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                ))}
+  <DoctorCard
+    key={specialist._id}
+    specialist={specialist}
+  />
+))}
+                
               </div>
 
               {results.meta.totalPages > 1 && (
