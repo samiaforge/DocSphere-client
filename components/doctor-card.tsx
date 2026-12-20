@@ -89,7 +89,7 @@ export default function DoctorCard({ specialist }: DoctorCardProps) {
             href={`/find-specialists/${specialist._id}`}
             className="shrink-0 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-[#173B5B] shadow-[0_3px_12px_rgba(23,59,91,0.12)] transition hover:bg-[#173B5B] hover:text-white"
           >
-            View Profile →
+            View & Book →
           </Link>
         </div>
       </div>

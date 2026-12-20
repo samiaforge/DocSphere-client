@@ -453,7 +453,7 @@ export default function DoctorVerificationPage() {
     return () => window.clearTimeout(timer)
   }, [searchInput])
 
-  // Server-side paginated list. The API only returns pending applications.
+  // Server-side paginated list of every doctor application (all statuses).
   useEffect(() => {
     const controller = new AbortController()
     let active = true
@@ -558,11 +558,8 @@ export default function DoctorVerificationPage() {
   }
 
   function refreshAfterDecision() {
-    if (items.length === 1 && page > 1) {
-      setPage((current) => Math.max(1, current - 1))
-    } else {
-      setRefreshKey((current) => current + 1)
-    }
+    // Approved/rejected rows stay in the list, so always reload in place.
+    setRefreshKey((current) => current + 1)
   }
 
   function openReview(mode: ReviewMode) {
@@ -683,7 +680,7 @@ export default function DoctorVerificationPage() {
               Doctor Applications
             </h2>
             <p className="mt-1 text-sm text-[#52718C]">
-              Review pending applications and verify credentials.
+              Review applications and verify credentials.
             </p>
           </div>
 
@@ -769,13 +766,13 @@ export default function DoctorVerificationPage() {
                       <h3 className="text-base font-semibold text-[#173B5B]">
                         {search
                           ? "No applications match your search"
-                          : "No pending applications"}
+                          : "No doctor applications"}
                       </h3>
 
                       <p className="mt-2 max-w-sm text-sm text-[#8CA0B3]">
                         {search
-                          ? `No pending doctor applications were found for “${search}”.`
-                          : "Doctor applications awaiting review will appear here."}
+                          ? `No doctor applications were found for “${search}”.`
+                          : "Doctor applications will appear here."}
                       </p>
 
                       {search && (

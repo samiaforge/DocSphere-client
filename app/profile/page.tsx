@@ -12,8 +12,10 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { DoctorProfile } from "@/components/profile/doctor-profile";
 import { authClient, useSession } from "@/lib/auth-client";
 import { normalizeRole, type UserRole } from "@/lib/auth-role";
+import { uploadImageToBackend } from "@/lib/image-upload";
 
 function getInitials(name?: string | null, email?: string | null) {
   const source = (name || email || "U").trim();
@@ -34,6 +36,7 @@ function roleLabel(role: UserRole | null | undefined) {
 export default function ProfilePage() {
   const { data: session, isPending } = useSession();
   const user = session?.user;
+  const role = normalizeRole(user?.role);
 
   const [bio, setBio] = useState<string | null>(null);
 
@@ -125,39 +128,11 @@ export default function ProfilePage() {
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-
-    if (!apiKey) {
-      setUploadMessage("ImgBB API key is missing. Please check your environment variables.");
-      setUploadMessageType("error");
-      event.target.value = "";
-      return;
-    }
-
     try {
       setUploading(true);
 
-      const formData = new FormData();
-      formData.append("image", file);
-
-      // Upload image to ImgBB
-      const response = await fetch(
-        `https://api.imgbb.com/1/upload?key=${apiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success || !result.data?.url) {
-        throw new Error(
-          result.error?.message || "Image upload failed. Please try again."
-        );
-      }
-
-      const imageUrl: string = result.data.url;
+      // The backend uploads the image to ImgBB with the server-only API key.
+      const imageUrl = await uploadImageToBackend(file);
 
       // Save image URL to Better Auth user profile
       const updateResult = await authClient.updateUser({
@@ -189,6 +164,13 @@ export default function ProfilePage() {
       setUploading(false);
       event.target.value = "";
     }
+  }
+
+  // Doctors are stored with the Better Auth "operator" role and get the
+  // dedicated professional profile form. Admins and regular users keep the
+  // shared account profile below.
+  if (!isPending && user && role === "operator") {
+    return <DoctorProfile user={user} />;
   }
 
   return (
@@ -234,7 +216,7 @@ export default function ProfilePage() {
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept="image/*"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
                       onChange={handleImageUpload}
                       disabled={uploading}
                       className="hidden"

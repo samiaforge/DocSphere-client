@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
+import { uploadImageToBackend, validateImageFile } from "@/lib/image-upload";
+import { isSafeProfileImageReference } from "@/lib/image-url";
 import { Toaster } from "@/components/ui/sonner";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGoogle } from "@fortawesome/free-brands-svg-icons";
@@ -44,18 +46,6 @@ function getApiBaseUrl() {
     throw new Error("NEXT_PUBLIC_API_URL is not configured.");
   }
   return configured.replace(/\/+$/, "");
-}
-
-function toRootRelativePublicPath(value: string) {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
-  if (trimmed.includes("\\") || trimmed.includes("://") || trimmed.includes("..")) {
-    return null;
-  }
-  if (!/^\/[A-Za-z0-9/_\-.]+$/.test(trimmed)) return null;
-  if (!/\.(png|jpg|jpeg|webp|avif|gif|svg)$/i.test(trimmed)) return null;
-  return trimmed;
 }
 
 async function getVerifiedSessionUser() {
@@ -228,6 +218,7 @@ function RegisterPageContent() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   // Doctor credentials
   const [department, setDepartment] = useState<(typeof departments)[number]>("Cardiology");
@@ -261,54 +252,23 @@ function RegisterPageContent() {
     return () => window.clearTimeout(timer);
   }, [doctorApplicationSubmitted, router]);
 
-  async function handleImageUpload(
+  function handleImageUpload(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
     const file = event.target.files?.[0];
+    event.target.value = "";
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image file.");
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
-    const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-
-    if (!apiKey) {
-      setError("Image upload is not configured yet.");
-      return;
-    }
-
-    setUploading(true);
     setError(null);
-
-    try {
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const response = await fetch(
-        `https://api.imgbb.com/1/upload?key=${apiKey}`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error("Unable to upload image.");
-      }
-
-      setImageUrl(result.data.url);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Image upload failed."
-      );
-    } finally {
-      setUploading(false);
-    }
+    setImageFile(file);
+    setImageUrl("");
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -383,7 +343,36 @@ function RegisterPageContent() {
           .split(",")
           .map((item) => item.trim())
           .filter(Boolean);
-        const safeProfileImagePath = toRootRelativePublicPath(imageUrl);
+
+        let safeProfileImagePath: string | null = null;
+        const manualImageUrl = imageUrl.trim();
+
+        if (manualImageUrl) {
+          if (!isSafeProfileImageReference(manualImageUrl)) {
+            setError(
+              "Profile image must be a public path (/...) or an ImgBB URL (https://i.ibb.co/...).",
+            );
+            return;
+          }
+          safeProfileImagePath = manualImageUrl;
+        }
+
+        if (imageFile) {
+          setUploading(true);
+          try {
+            // Secure backend endpoint: the ImgBB API key stays on the server.
+            safeProfileImagePath = await uploadImageToBackend(imageFile);
+          } catch (uploadError) {
+            setError(
+              uploadError instanceof Error
+                ? uploadError.message
+                : "Image upload failed.",
+            );
+            return;
+          } finally {
+            setUploading(false);
+          }
+        }
 
         const payload: {
           department: string;
@@ -416,8 +405,8 @@ function RegisterPageContent() {
           payload.clinicAffiliation = trimmedClinicAffiliation;
         }
 
-        // Phone and external image URLs are collected by the form but are not persisted
-        // by the existing doctor backend schema/validation; supported fields only.
+        // Phone is collected by the form but is not persisted by the existing
+        // doctor backend schema/validation; supported fields only.
         await createDoctorProfileAfterSignup(payload);
 
         // Only reached when the application was saved successfully.
@@ -722,15 +711,18 @@ return (
             {/* Profile Image */}
             <div>
               <label className="block text-sm font-medium text-[#173B5B]">
-                Profile Image URL (or Upload via ImgBB)
+                Profile image (upload from device or paste a URL)
               </label>
 
               <div className="mt-2 flex gap-2">
                 <input
-                  type="url"
+                  type="text"
                   name="image"
                   value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
+                  onChange={(e) => {
+                    setImageUrl(e.target.value);
+                    if (e.target.value) setImageFile(null);
+                  }}
                   placeholder="https://i.ibb.co/..."
                   className="min-w-0 flex-1 rounded-lg border border-[#DCE5ED] bg-white px-3.5 py-3 text-sm text-[#263746] outline-none transition focus:border-[#52718C] focus:ring-2 focus:ring-[#52718C]/10"
                 />
@@ -741,16 +733,34 @@ return (
                   ) : (
                     <Upload className="h-4 w-4" />
                   )}
-                  <span>{uploading ? "Uploading" : "Upload"}</span>
+                  <span>
+                    {uploading ? "Uploading" : imageFile ? "Change" : "Upload"}
+                  </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
                     className="hidden"
                     disabled={uploading}
                     onChange={handleImageUpload}
                   />
                 </label>
               </div>
+
+              {imageFile ? (
+                <p className="mt-2 text-xs text-[#52718C]">
+                  Selected: {imageFile.name}
+                </p>
+              ) : imageUrl ? (
+                <div className="mt-2 flex items-center gap-2 text-xs text-[#52718C]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageUrl}
+                    alt="Selected profile"
+                    className="h-10 w-10 rounded-full border border-[#DCE5ED] object-cover"
+                  />
+                  <span className="truncate">{imageUrl}</span>
+                </div>
+              ) : null}
             </div>
 
             {/* Doctor Credentials */}
