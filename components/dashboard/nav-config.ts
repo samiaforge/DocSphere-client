@@ -92,7 +92,8 @@ const patientNav: DashboardNavSection[] = [
         title: "My Appointments",
         href: "/dashboard/patient/appointments",
         icon: CalendarCheck,
-        description: "View upcoming, completed and cancelled consultations.",
+        description:
+          "View upcoming, in-progress, completed and cancelled consultations.",
       },
       {
         title: "Payment History",

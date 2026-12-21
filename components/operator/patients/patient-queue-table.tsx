@@ -10,7 +10,6 @@ import {
 
 export type AppointmentStatus =
   | "pending"
-  | "confirmed"
   | "in-progress"
   | "completed"
   | "cancelled";
@@ -42,7 +41,6 @@ type PatientQueueTableProps = {
 
 const appointmentStatusStyles: Record<AppointmentStatus, string> = {
   pending: "bg-amber-50 text-amber-700",
-  confirmed: "bg-blue-50 text-blue-700",
   "in-progress": "bg-purple-50 text-purple-700",
   completed: "bg-green-50 text-green-700",
   cancelled: "bg-red-50 text-red-700",

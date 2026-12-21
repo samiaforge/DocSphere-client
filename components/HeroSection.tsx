@@ -21,7 +21,7 @@ export function HeroSection() {
   const [specialty, setSpecialty] = React.useState("")
   const [city, setCity] = React.useState("")
 
-  function handleSearch(event) {
+  function handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     const params = new URLSearchParams()
@@ -56,11 +56,7 @@ export function HeroSection() {
 
      
 
-      {/* Vertical Vignette for Navbar & Bottom Section Blend
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#030917]/75 via-transparent to-[#030917]"
-      /> */}
+      
 
       {/* Subtle Futuristic Cyan Ambient Glow */}
       <div
