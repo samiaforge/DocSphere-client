@@ -272,7 +272,7 @@ export default function SchedulePage() {
           <div className="flex items-center gap-2">
             <CalendarDays className="h-6 w-6 text-primary" />
 
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#173B5B]">
               Schedule & Slots
             </h1>
           </div>

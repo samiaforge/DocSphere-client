@@ -224,7 +224,7 @@ export default function AdminUsersPage() {
       {/* Page Title and Search */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#173B5B]">
             All Users
           </h1>
           <p className="mt-1 text-sm text-gray-500">

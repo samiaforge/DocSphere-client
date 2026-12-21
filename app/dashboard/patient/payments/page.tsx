@@ -50,7 +50,7 @@ export default function PatientPaymentsPage() {
       {/* Page Title and Search */}
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#173B5B]">
             Payment History
           </h1>
           <p className="mt-1 text-sm text-gray-500">

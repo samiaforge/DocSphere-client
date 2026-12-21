@@ -10,7 +10,13 @@ const departments = [
   "General Medicine",
 ];
 
-export default async function FindSpecialistsPage({ searchParams }) {
+interface FindSpecialistsPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function FindSpecialistsPage({
+  searchParams,
+}: FindSpecialistsPageProps) {
   const params = (await searchParams) ?? {};
   const { filters, page } = parseSpecialistFilters(params);
 

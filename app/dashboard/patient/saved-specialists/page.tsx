@@ -119,7 +119,7 @@ export default function SavedSpecialistsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm text-muted-foreground">Patient Dashboard</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#173B5B]">
             Saved Specialists
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

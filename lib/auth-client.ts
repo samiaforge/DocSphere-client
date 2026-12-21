@@ -1,8 +1,13 @@
-import { adminClient, jwtClient } from "better-auth/client/plugins";
+import {
+  adminClient,
+  inferAdditionalFields,
+  jwtClient,
+} from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 import { authAccessControl, authRoles } from "./auth-access";
 import { sharedAuthOptions } from "./auth-options";
+import type { auth } from "./auth";
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL ?? process.env.BETTER_AUTH_URL,
@@ -17,6 +22,8 @@ export const authClient = createAuthClient({
       ac: authAccessControl,
       roles: authRoles,
     }),
+    // Type-only: mirrors server additional user fields (e.g. bio) on the client.
+    inferAdditionalFields<typeof auth>(),
   ],
 });
 

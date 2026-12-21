@@ -340,7 +340,7 @@ export default function PatientAppointmentsPage() {
           <p className="text-sm text-muted-foreground">
             Patient Dashboard
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#173B5B]">
             My Appointments
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

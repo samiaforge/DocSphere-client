@@ -148,7 +148,7 @@ export default function OperatorPatientsPage() {
           <div className="flex items-center gap-2">
             <Users className="h-6 w-6 text-primary" />
 
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#173B5B]">
               Patient Queue
             </h1>
           </div>
