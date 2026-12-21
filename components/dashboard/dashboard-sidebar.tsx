@@ -66,7 +66,9 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
               <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu
+                className={role === "patient" ? "gap-1.5" : undefined}
+              >
                 {section.items.map((item) => {
                   const Icon = item.icon
                   const active = isNavItemActive(

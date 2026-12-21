@@ -1,5 +1,5 @@
-import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import { redirect } from "next/navigation"
 
 export default function PatientDashboardPage() {
-  return <DashboardOverview role="patient" />
+  redirect("/dashboard/patient/appointments")
 }

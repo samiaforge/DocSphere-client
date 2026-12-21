@@ -1,6 +1,7 @@
 
-import { BadgeCheck, MapPin, BriefcaseMedical, Wallet, Banknote } from "lucide-react";
+import { BadgeCheck, MapPin, BriefcaseMedical, Banknote } from "lucide-react";
 
+import { SaveSpecialistButton } from "@/components/specialists-details/save-specialist-button";
 import type { Specialist } from "@/lib/specialists";
 
 interface DoctorProfileHeaderProps {
@@ -52,6 +53,8 @@ const initials = doctorName
                 aria-label="Verified doctor"
               />
             )}
+
+            <SaveSpecialistButton doctorId={specialist._id} />
           </div>
 
           <p className="mt-1 text-base font-medium text-primary">

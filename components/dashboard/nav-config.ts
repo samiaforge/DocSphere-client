@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Bookmark,
   Building2,
   CalendarCheck,
   CalendarDays,
@@ -8,7 +9,6 @@ import {
   CreditCard,
   LayoutDashboard,
   ReceiptText,
-  Search,
   UserRound,
   Users,
   Wallet,
@@ -82,13 +82,6 @@ const patientNav: DashboardNavSection[] = [
     label: "Dashboard",
     items: [
       {
-        title: "Overview",
-        href: "/dashboard/patient",
-        icon: LayoutDashboard,
-        description: "Your healthcare activity at a glance.",
-        exact: true,
-      },
-      {
         title: "My Appointments",
         href: "/dashboard/patient/appointments",
         icon: CalendarCheck,
@@ -101,16 +94,11 @@ const patientNav: DashboardNavSection[] = [
         icon: CreditCard,
         description: "Review payments and download receipts.",
       },
-    ],
-  },
-  {
-    label: "Discover",
-    items: [
       {
-        title: "Find Specialists",
-        href: "/find-specialists",
-        icon: Search,
-        description: "Search verified doctors by department, location and fee.",
+        title: "Saved Specialists",
+        href: "/dashboard/patient/saved-specialists",
+        icon: Bookmark,
+        description: "Keep your favourite doctors and specialists handy.",
       },
     ],
   },

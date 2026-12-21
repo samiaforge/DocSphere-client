@@ -6,6 +6,7 @@ import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteFooter } from "@/components/site-footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "sonner";
 import { cn } from "@/lib/utils";
 
 const geist = Geist({
@@ -45,6 +46,7 @@ export default function RootLayout({
           <SiteChrome />
 
           <div className="flex-1">{children}</div>
+          <Toaster position="top-right" richColors />
 
           <SiteFooter />
         </TooltipProvider>
