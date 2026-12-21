@@ -7,7 +7,7 @@ export type BadgeStatus =
 
 export type ReviewMode = "approve" | "reject"
 
-export type ActionName = ReviewMode | "suspend" | "reactivate"
+export type ActionName = ReviewMode | "suspend" | "reactivate" | "verification"
 
 export interface DoctorListItem {
   _id: string

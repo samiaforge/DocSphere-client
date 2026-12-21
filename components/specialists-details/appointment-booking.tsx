@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { type ChangeEvent, useCallback, useEffect, useState } from "react";
 import {
   CalendarDays,
   Clock,
@@ -10,9 +9,13 @@ import {
   Phone,
   FileText,
   RefreshCw,
+  Paperclip,
+  Upload,
+  X,
 } from "lucide-react";
 import { normalizeRole } from "@/lib/auth-role";
 import { authClient, useSession } from "@/lib/auth-client";
+import { uploadImageToBackend, validateImageFile } from "@/lib/image-upload";
 
 interface AppointmentBookingProps {
   doctorName: string;
@@ -29,7 +32,14 @@ interface AvailableSlot {
   status: "available";
 }
 
+interface UploadedMedicalDocument {
+  url: string;
+  fileName: string;
+  mimeType: string;
+}
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const MAX_MEDICAL_DOCUMENTS = 5;
 
 function getTodayDate() {
   const date = new Date();
@@ -50,6 +60,16 @@ function formatTime(time: string) {
   });
 }
 
+function isValidPhoneNumber(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return (
+    value.length <= 20 &&
+    /^\+?[0-9][0-9\s()-]*$/.test(value) &&
+    digits.length >= 7 &&
+    digits.length <= 15
+  );
+}
+
 export function AppointmentBooking({
   doctorName,
   doctorId,
@@ -63,6 +83,13 @@ export function AppointmentBooking({
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [reason, setReason] = useState("");
+  const [medicalDocuments, setMedicalDocuments] = useState<
+    UploadedMedicalDocument[]
+  >([]);
+  const [phoneError, setPhoneError] = useState("");
+  const [reasonError, setReasonError] = useState("");
+  const [documentError, setDocumentError] = useState("");
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [error, setError] = useState("");
@@ -118,15 +145,85 @@ export function AppointmentBooking({
   }, [doctorId, appointmentDate, consultationType]);
 
   useEffect(() => {
-  const timer = window.setTimeout(() => {
-    void fetchAvailableSlots();
-  }, 0);
+    const timer = window.setTimeout(() => {
+      void fetchAvailableSlots();
+    }, 0);
 
-  return () => window.clearTimeout(timer);
-}, [fetchAvailableSlots]);
+    return () => window.clearTimeout(timer);
+  }, [fetchAvailableSlots]);
+
+  const handleDocumentUpload = async (
+    event: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    // Allow selecting the same file again after removing it.
+    event.target.value = "";
+    if (!file) return;
+
+    setDocumentError("");
+
+    if (medicalDocuments.length >= MAX_MEDICAL_DOCUMENTS) {
+      setDocumentError(
+        `You can upload up to ${MAX_MEDICAL_DOCUMENTS} medical documents.`
+      );
+      return;
+    }
+
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setDocumentError(validationError);
+      return;
+    }
+
+    setUploadingDocument(true);
+    try {
+      const url = await uploadImageToBackend(file);
+      setMedicalDocuments((current) =>
+        current.some((document) => document.url === url)
+          ? current
+          : [
+              ...current,
+              { url, fileName: file.name, mimeType: file.type },
+            ]
+      );
+    } catch (err) {
+      setDocumentError(
+        err instanceof Error
+          ? err.message
+          : "Could not upload the medical document."
+      );
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
+
+  const removeMedicalDocument = (url: string) => {
+    setMedicalDocuments((current) =>
+      current.filter((document) => document.url !== url)
+    );
+  };
 
   const handleBooking = async () => {
     if (!selectedSlot || !isPatient) return;
+
+    const trimmedPhone = phoneNumber.trim();
+    const trimmedReason = reason.trim();
+    let hasFieldError = false;
+
+    if (!trimmedPhone) {
+      setPhoneError("Patient phone number is required.");
+      hasFieldError = true;
+    } else if (!isValidPhoneNumber(trimmedPhone)) {
+      setPhoneError("Enter a valid phone number (7 to 15 digits).");
+      hasFieldError = true;
+    }
+
+    if (!trimmedReason) {
+      setReasonError("Reason for visit is required.");
+      hasFieldError = true;
+    }
+
+    if (hasFieldError) return;
 
     setBookingLoading(true);
     setError("");
@@ -148,20 +245,39 @@ export function AppointmentBooking({
         },
         body: JSON.stringify({
           slotId: selectedSlot,
-          notes: reason.trim(),
+          patientPhoneNumber: trimmedPhone,
+          reasonForVisit: trimmedReason,
+          ...(medicalDocuments.length > 0
+            ? {
+                medicalHistory: medicalDocuments.map((document) => ({
+                  url: document.url,
+                  fileName: document.fileName,
+                  mimeType: document.mimeType,
+                })),
+              }
+            : {}),
         }),
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Appointment booking failed.");
+        const details = Array.isArray(result.errors)
+          ? result.errors.join(" ")
+          : "";
+        throw new Error(
+          details || result.message || "Appointment booking failed."
+        );
       }
 
       setSuccess("Appointment booked successfully.");
       setSelectedSlot("");
       setReason("");
       setPhoneNumber("");
+      setMedicalDocuments([]);
+      setPhoneError("");
+      setReasonError("");
+      setDocumentError("");
       await fetchAvailableSlots();
     } catch (err) {
       setError(
@@ -176,7 +292,8 @@ export function AppointmentBooking({
     isSessionPending ||
     !isPatient ||
     !selectedSlot ||
-    bookingLoading;
+    bookingLoading ||
+    uploadingDocument;
 
   const bookingButtonLabel = isSessionPending
     ? "Checking your account..."
@@ -184,9 +301,11 @@ export function AppointmentBooking({
       ? "Only patients can book appointments"
       : !isPatient
         ? "Log in as a patient to book"
-        : bookingLoading
-          ? "Booking..."
-          : "Book Appointment";
+        : uploadingDocument
+          ? "Uploading document..."
+          : bookingLoading
+            ? "Booking..."
+            : "Book Appointment";
 
   return (
     <section className="space-y-6 rounded-2xl border bg-card p-5 sm:p-7">
@@ -317,17 +436,35 @@ export function AppointmentBooking({
             className="mb-2 flex items-center gap-2 text-sm font-medium"
           >
             <Phone className="h-4 w-4 text-primary" />
-            Contact Number
+            Patient Phone Number
+            <span className="text-red-600" aria-hidden="true">
+              *
+            </span>
           </label>
 
           <input
             id="patient-phone"
             type="tel"
+            inputMode="tel"
             value={phoneNumber}
-            onChange={(event) => setPhoneNumber(event.target.value)}
+            onChange={(event) => {
+              setPhoneNumber(event.target.value);
+              if (phoneError) setPhoneError("");
+            }}
             placeholder="Enter your contact number"
-            className="w-full rounded-xl border bg-background p-3 text-sm outline-none focus:border-primary"
+            aria-required="true"
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError ? "patient-phone-error" : undefined}
+            className={`w-full rounded-xl border bg-background p-3 text-sm outline-none focus:border-primary ${
+              phoneError ? "border-red-500" : ""
+            }`}
           />
+
+          {phoneError && (
+            <p id="patient-phone-error" className="mt-1 text-xs text-red-600">
+              {phoneError}
+            </p>
+          )}
         </div>
 
         <div>
@@ -337,17 +474,108 @@ export function AppointmentBooking({
           >
             <FileText className="h-4 w-4 text-primary" />
             Reason for Visit
+            <span className="text-red-600" aria-hidden="true">
+              *
+            </span>
           </label>
 
           <textarea
             id="visit-reason"
             value={reason}
-            onChange={(event) => setReason(event.target.value)}
+            onChange={(event) => {
+              setReason(event.target.value);
+              if (reasonError) setReasonError("");
+            }}
             placeholder="Briefly describe your health concern"
             rows={4}
-            className="w-full resize-none rounded-xl border bg-background p-3 text-sm outline-none focus:border-primary"
+            aria-required="true"
+            aria-invalid={reasonError ? true : undefined}
+            aria-describedby={reasonError ? "visit-reason-error" : undefined}
+            className={`w-full resize-none rounded-xl border bg-background p-3 text-sm outline-none focus:border-primary ${
+              reasonError ? "border-red-500" : ""
+            }`}
           />
+
+          {reasonError && (
+            <p id="visit-reason-error" className="mt-1 text-xs text-red-600">
+              {reasonError}
+            </p>
+          )}
         </div>
+      </div>
+
+      <div className="rounded-xl border border-dashed p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <Paperclip className="h-4 w-4 text-primary" />
+              Relevant Medical History
+              <span className="text-xs font-normal text-muted-foreground">
+                (optional)
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Upload previous prescriptions or medical documents. PNG, JPEG,
+              WebP or GIF, up to 5MB each.
+            </p>
+          </div>
+
+          <label
+            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition hover:bg-muted ${
+              uploadingDocument ||
+              medicalDocuments.length >= MAX_MEDICAL_DOCUMENTS
+                ? "cursor-not-allowed opacity-50"
+                : ""
+            }`}
+          >
+            <Upload className="h-4 w-4" />
+            {uploadingDocument ? "Uploading..." : "Upload"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="sr-only"
+              onChange={(event) => void handleDocumentUpload(event)}
+              disabled={
+                uploadingDocument ||
+                medicalDocuments.length >= MAX_MEDICAL_DOCUMENTS
+              }
+            />
+          </label>
+        </div>
+
+        {documentError && (
+          <p className="mt-3 text-xs text-red-600">{documentError}</p>
+        )}
+
+        {medicalDocuments.length > 0 && (
+          <ul className="mt-3 space-y-2">
+            {medicalDocuments.map((document) => (
+              <li
+                key={document.url}
+                className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2 text-sm"
+              >
+                <a
+                  href={document.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-w-0 truncate font-medium text-primary hover:underline"
+                  title={document.fileName}
+                >
+                  {document.fileName}
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => removeMedicalDocument(document.url)}
+                  aria-label={`Remove ${document.fileName}`}
+                  className="shrink-0 rounded-md p-1 text-muted-foreground transition hover:bg-background hover:text-red-600"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {success && (
@@ -365,7 +593,7 @@ export function AppointmentBooking({
       <button
         type="button"
         disabled={isBookingDisabled}
-        onClick={handleBooking}
+        onClick={() => void handleBooking()}
         title={
           isRestrictedRole
             ? "Doctors and admins cannot book consultation slots."

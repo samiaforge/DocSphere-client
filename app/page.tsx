@@ -13,6 +13,7 @@ export default async function HomePage() {
     const result = await getSpecialists({
       page: 1,
       limit: HOME_SPECIALIST_LIMIT,
+      verified: true,
     })
     specialists = result.data
   } catch (error) {

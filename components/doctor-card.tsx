@@ -32,18 +32,9 @@ export default function DoctorCard({ specialist }: DoctorCardProps) {
 
         {/* Name and specialty */}
         <div className="absolute inset-x-4 bottom-3">
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl font-bold text-[#173B5B]">
-              {specialist.name?.trim() || "Specialist"}
-            </h3>
-
-            {specialist.isVerifiedBadge && (
-              <BadgeCheck
-                className="h-5 w-5 shrink-0 text-emerald-500"
-                aria-label="Verified specialist"
-              />
-            )}
-          </div>
+          <h3 className="text-xl font-bold text-[#173B5B]">
+            {specialist.name?.trim() || "Specialist"}
+          </h3>
 
           <p className="mt-1 text-sm font-semibold text-[#52718C]">
             {specialist.specialtyTitle}
@@ -56,7 +47,20 @@ export default function DoctorCard({ specialist }: DoctorCardProps) {
         <div className="space-y-2 text-xs text-[#52718C]">
           <div className="flex items-center gap-2">
             <BriefcaseMedical className="h-4 w-4 shrink-0" />
-            <span>{specialist.department}</span>
+            <span className="min-w-0 flex-1 truncate">
+              {specialist.department}
+            </span>
+
+            {specialist.isVerifiedBadge && (
+              <span
+                className="ml-auto inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-600"
+                aria-label="Verified specialist"
+              >
+                <BadgeCheck className="h-4 w-4" />
+                Verified
+              </span>
+              
+            )}
           </div>
 
           <div className="flex items-center gap-2">

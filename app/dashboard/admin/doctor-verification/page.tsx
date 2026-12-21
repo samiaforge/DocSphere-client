@@ -249,10 +249,19 @@ function DetailSkeleton() {
   )
 }
 
-function DetailContent({ doctor }: { doctor: DoctorDetail }) {
+function DetailContent({
+  doctor,
+  onToggleVerified,
+  verificationUpdating,
+}: {
+  doctor: DoctorDetail
+  onToggleVerified: (next: boolean) => void
+  verificationUpdating: boolean
+}) {
   const licenseDocument = doctor.licenseDocumentRef
   const licenseIsLink =
     typeof licenseDocument === "string" && /^https?:\/\//i.test(licenseDocument)
+  const canToggleVerified = doctor.applicationStatus === "approved"
 
   return (
     <div>
@@ -378,6 +387,60 @@ function DetailContent({ doctor }: { doctor: DoctorDetail }) {
             label="Application status"
             value={<StatusBadge status={doctor.applicationStatus} />}
           />
+          <div className="rounded-lg border border-[#E6EDF4] bg-[#F8FAFC] p-3 sm:col-span-2">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold tracking-wide text-[#8CA0B3] uppercase">
+                  Verified badge
+                </p>
+                <p className="mt-1 text-sm text-[#173B5B]">
+                  {doctor.isVerifiedBadge
+                    ? "ON — the badge is shown on public doctor listings."
+                    : "OFF — no badge is shown on public doctor listings."}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className={cn(
+                    "text-xs font-bold",
+                    doctor.isVerifiedBadge ? "text-cyan-700" : "text-[#8CA0B3]"
+                  )}
+                >
+                  {doctor.isVerifiedBadge ? "ON" : "OFF"}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={doctor.isVerifiedBadge}
+                  aria-label="Toggle verified badge"
+                  onClick={() => onToggleVerified(!doctor.isVerifiedBadge)}
+                  disabled={!canToggleVerified || verificationUpdating}
+                  className={cn(
+                    "relative h-6 w-11 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                    doctor.isVerifiedBadge ? "bg-cyan-600" : "bg-slate-300"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-0.5 left-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform",
+                      doctor.isVerifiedBadge && "translate-x-5"
+                    )}
+                  >
+                    {verificationUpdating && (
+                      <Loader2 className="h-3 w-3 animate-spin text-cyan-700" />
+                    )}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {!canToggleVerified && (
+              <p className="mt-2 text-xs text-[#8CA0B3]">
+                Only approved applications can change the verified badge.
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
@@ -642,6 +705,32 @@ export default function DoctorVerificationPage() {
       setRefreshKey((current) => current + 1)
     } catch (error) {
       toast.error(errorMessage(error, "The account could not be updated."))
+    } finally {
+      setActionState(null)
+    }
+  }
+
+  async function updateVerifiedBadge(next: boolean) {
+    if (!detail || actionState) return
+
+    setActionState("verification")
+
+    try {
+      const result = await adminApiRequest<DoctorDetail>(
+        `/admin/doctors/${detail._id}/verification`,
+        {
+          method: "PATCH",
+          body: { isVerifiedBadge: next },
+        }
+      )
+
+      setDetail(result.data)
+      toast.success(result.message || "Verified badge updated.")
+      setRefreshKey((current) => current + 1)
+    } catch (error) {
+      toast.error(
+        errorMessage(error, "The verified badge could not be updated.")
+      )
     } finally {
       setActionState(null)
     }
@@ -938,7 +1027,11 @@ export default function DoctorVerificationPage() {
             )}
 
             {detailState === "success" && detail && (
-              <DetailContent doctor={detail} />
+              <DetailContent
+                doctor={detail}
+                onToggleVerified={(next) => void updateVerifiedBadge(next)}
+                verificationUpdating={actionState === "verification"}
+              />
             )}
           </div>
 

@@ -46,6 +46,13 @@ interface PatientAppointment {
   consultationFeeBDT: number;
   status: AppointmentStatus;
   paymentStatus: PaymentStatus;
+  patientPhoneNumber?: string | null;
+  reasonForVisit?: string | null;
+  medicalHistory?: {
+    url: string;
+    fileName?: string;
+    mimeType?: string;
+  }[];
   notes?: string;
   meetingUrl: string | null;
   doctor: {

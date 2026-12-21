@@ -34,6 +34,7 @@ export interface SpecialistQuery {
   city?: string;
   minFee?: string | number;
   maxFee?: string | number;
+  verified?: boolean;
   sort?: SpecialistSort;
   page?: number;
   limit?: number;
@@ -146,6 +147,10 @@ export function buildSpecialistQueryParams(
   }
 
   if (query.sort) params.set("sort", query.sort);
+
+  if (query.verified !== undefined) {
+    params.set("verified", String(query.verified));
+  }
 
   if (query.page !== undefined) params.set("page", String(query.page));
   if (query.limit !== undefined) params.set("limit", String(query.limit));

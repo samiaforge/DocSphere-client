@@ -4,6 +4,8 @@ import {
   Clock,
   Hospital,
   Mail,
+  Paperclip,
+  Phone,
   UserRound,
   Video,
 } from "lucide-react";
@@ -22,6 +24,12 @@ export type QueuePatient = {
   profileImage: string | null;
 };
 
+export type MedicalDocumentReference = {
+  url: string;
+  fileName?: string;
+  mimeType?: string;
+};
+
 export type OperatorAppointment = {
   _id: string;
   date: string;
@@ -30,6 +38,9 @@ export type OperatorAppointment = {
   mode: "online" | "in-person";
   status: AppointmentStatus;
   paymentStatus: PaymentStatus;
+  patientPhoneNumber?: string | null;
+  reasonForVisit?: string | null;
+  medicalHistory?: MedicalDocumentReference[];
   notes?: string;
   consultationFeeBDT: number;
   patient?: QueuePatient;
@@ -153,14 +164,42 @@ export function PatientQueueTable({
                         <Mail className="h-3 w-3 shrink-0" />
                         {appointment.patient?.email ?? "No email on file"}
                       </p>
+
+                      {appointment.patientPhoneNumber && (
+                        <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-gray-500">
+                          <Phone className="h-3 w-3 shrink-0" />
+                          {appointment.patientPhoneNumber}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </td>
 
                 <td className="px-5 py-4 align-middle">
                   <p className="line-clamp-2 max-w-[220px] text-sm text-gray-600">
-                    {appointment.notes?.trim() || "No symptoms provided"}
+                    {appointment.reasonForVisit?.trim() ||
+                      appointment.notes?.trim() ||
+                      "No reason provided"}
                   </p>
+
+                  {appointment.medicalHistory &&
+                    appointment.medicalHistory.length > 0 && (
+                      <div className="mt-1.5 flex max-w-[220px] flex-wrap gap-1.5">
+                        {appointment.medicalHistory.map((document) => (
+                          <a
+                            key={document.url}
+                            href={document.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={document.fileName ?? "Medical document"}
+                            className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+                          >
+                            <Paperclip className="h-3 w-3" />
+                            Document
+                          </a>
+                        ))}
+                      </div>
+                    )}
                 </td>
 
                 <td className="whitespace-nowrap px-5 py-4 align-middle">
