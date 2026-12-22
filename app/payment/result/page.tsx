@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, XCircle, AlertTriangle, ArrowRight } from "lucide-react";
@@ -29,7 +30,7 @@ function asStatus(value: string | null): ResultStatus {
   return "fail";
 }
 
-export default function PaymentResultPage() {
+function PaymentResultContent() {
   const searchParams = useSearchParams();
   const status = asStatus(searchParams.get("status"));
   const appointmentId = searchParams.get("appointmentId");
@@ -82,5 +83,13 @@ export default function PaymentResultPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function PaymentResultPage() {
+  return (
+    <Suspense fallback={<main className="min-h-[70vh] bg-slate-50 px-4 py-12" />}>
+      <PaymentResultContent />
+    </Suspense>
   );
 }
