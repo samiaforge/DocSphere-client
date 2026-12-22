@@ -142,11 +142,29 @@
   animation: hero-float 7s ease-in-out infinite;
 }
 
+@keyframes about-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.about-fade-up {
+  animation: about-fade-up 0.7s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-hero-float {
+    animation: none;
+  }
+  .about-fade-up {
     animation: none;
   }
 }
