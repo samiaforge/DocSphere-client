@@ -22,6 +22,7 @@ import {
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { getApiAccessToken } from "@/lib/auth-token";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const PAGE_SIZE = 10;
@@ -259,36 +260,43 @@ export default function PatientAppointmentsPage() {
     setActionLoading(appointmentId);
 
     try {
-      const tokenResult = await authClient.token();
-      const token = tokenResult.data?.token;
+      const token = await getApiAccessToken();
 
-      if (!token) {
-        throw new Error("Please log in first.");
+      const response = await fetch(`${API_URL}/payments/init`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ appointmentId }),
+      });
+
+      const result = await response.json().catch(() => ({} as Record<string, unknown>));
+
+      const gatewayPageUrl = (result as {
+        data?: { gateway?: { gatewayPageUrl?: unknown } };
+      })?.data?.gateway?.gatewayPageUrl;
+
+      if (typeof gatewayPageUrl !== "string" || !gatewayPageUrl) {
+        throw new Error(
+          (result as { message?: string })?.message ||
+            "Could not initialize the payment session."
+        );
       }
 
-      const response = await fetch(
-        `${API_URL}/appointments/${appointmentId}/pay`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Payment action failed.");
+      const gatewayUrl = new URL(gatewayPageUrl);
+      if (gatewayUrl.protocol !== "https:" && gatewayUrl.protocol !== "http:") {
+        throw new Error("The payment gateway returned an invalid URL.");
       }
 
-      toast.success("Payment status updated successfully.");
-      await fetchAppointments();
+      // Redirect to SSLCommerz hosted gateway; payment status is confirmed only via server callback validation.
+      window.location.assign(gatewayUrl.toString());
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Payment action failed."
+        err instanceof Error
+          ? err.message
+          : "Could not initialize the payment session."
       );
-    } finally {
       setActionLoading(null);
     }
   };

@@ -1,3 +1,12 @@
+export const SPECIALIST_DEPARTMENTS = [
+  "Cardiology",
+  "Dermatology",
+  "Neurology",
+  "Orthopedics",
+  "Pediatrics",
+  "General Medicine",
+] as const;
+
 export const SPECIALIST_SORTS = [
   { value: "fee_asc", label: "Fee: Low to High" },
   { value: "fee_desc", label: "Fee: High to Low" },

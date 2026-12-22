@@ -1,14 +1,10 @@
 import SpecialistSearch from "@/components/specialist-search";
-import { parseSpecialistFilters } from "@/lib/specialists";
+import {
+  parseSpecialistFilters,
+  SPECIALIST_DEPARTMENTS,
+} from "@/lib/specialists";
 
-const departments = [
-  "Cardiology",
-  "Dermatology",
-  "Neurology",
-  "Orthopedics",
-  "Pediatrics",
-  "General Medicine",
-];
+const departments: string[] = [...SPECIALIST_DEPARTMENTS];
 
 interface FindSpecialistsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

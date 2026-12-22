@@ -6,6 +6,14 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowRight, Bot, MapPin, Search, ShieldCheck, Stethoscope, Video } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { SPECIALIST_DEPARTMENTS } from "@/lib/specialists"
+
+function matchDepartment(value: string) {
+  const normalized = value.trim().toLowerCase()
+  return SPECIALIST_DEPARTMENTS.find(
+    (department) => department.toLowerCase() === normalized
+  )
+}
 
 const SPECIALTY_SUGGESTIONS = [
   "Cardiology",
@@ -29,7 +37,13 @@ export function HeroSection() {
     const trimmedCity = city.trim()
 
     if (trimmedSpecialty) {
-      params.set("specialty", trimmedSpecialty)
+      // Department names use the department filter; anything else is a free-text search.
+      const department = matchDepartment(trimmedSpecialty)
+      if (department) {
+        params.set("department", department)
+      } else {
+        params.set("search", trimmedSpecialty)
+      }
     }
     if (trimmedCity) {
       params.set("city", trimmedCity)
@@ -147,7 +161,7 @@ export function HeroSection() {
                   onChange={(event) => setCity(event.target.value)}
                   placeholder="City (e.g., Dhaka)"
                   autoComplete="address-level2"
-                  className="h-12 w-full bg-transparent text-sm text-white placeholder:text-slate-400 focus:outline-none"
+                  className="h-12 w-full bg-transparent text-sm text-[#173B5B] placeholder:text-slate-400 focus:outline-none"
                 />
               </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { type ChangeEvent, useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   Clock,
@@ -93,8 +94,8 @@ export function AppointmentBooking({
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
+  const router = useRouter();
   const { data: session, isPending: isSessionPending } = useSession();
   const role = normalizeRole(session?.user?.role);
   const isPatient = role === "user";
@@ -227,7 +228,6 @@ export function AppointmentBooking({
 
     setBookingLoading(true);
     setError("");
-    setSuccess("");
 
     try {
       const tokenResult = await authClient.token();
@@ -270,7 +270,13 @@ export function AppointmentBooking({
         );
       }
 
-      setSuccess("Appointment booked successfully.");
+      const appointmentId = result.data?._id;
+      if (typeof appointmentId !== "string" || !appointmentId) {
+        throw new Error(
+          "Appointment was booked, but the appointment ID was missing."
+        );
+      }
+
       setSelectedSlot("");
       setReason("");
       setPhoneNumber("");
@@ -278,7 +284,7 @@ export function AppointmentBooking({
       setPhoneError("");
       setReasonError("");
       setDocumentError("");
-      await fetchAvailableSlots();
+      router.push(`/payment/${appointmentId}`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Appointment booking failed."
@@ -577,12 +583,6 @@ export function AppointmentBooking({
           </ul>
         )}
       </div>
-
-      {success && (
-        <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
-          {success}
-        </p>
-      )}
 
       {error && slots.length > 0 && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
