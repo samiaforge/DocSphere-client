@@ -4,7 +4,15 @@ import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRight, Bot, MapPin, Search, ShieldCheck, Stethoscope, Video } from "lucide-react"
+import {
+  ArrowRight,
+  Bot,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Stethoscope,
+  Video,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SPECIALIST_DEPARTMENTS } from "@/lib/specialists"
 
@@ -50,7 +58,9 @@ export function HeroSection() {
     }
 
     const queryString = params.toString()
-    router.push(queryString ? `/find-specialists?${queryString}` : "/find-specialists")
+    router.push(
+      queryString ? `/find-specialists?${queryString}` : "/find-specialists"
+    )
   }
 
   return (
@@ -68,10 +78,6 @@ export function HeroSection() {
         className="object-cover object-right md:object-center"
       />
 
-     
-
-      
-
       {/* Subtle Futuristic Cyan Ambient Glow */}
       <div
         aria-hidden="true"
@@ -81,10 +87,10 @@ export function HeroSection() {
       {/* Subtle Micro-Grid Texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(56,189,248,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(56,189,248,0.12)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_left,black_25%,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,rgba(56,189,248,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(56,189,248,0.12)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_left,black_25%,transparent_75%)] [background-size:56px_56px] opacity-20"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-36 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-16 sm:px-6 sm:pt-36 sm:pb-24 lg:px-8">
         <div className="max-w-2xl">
           {/* Pill Eyebrow */}
           <div className="animate-hero-float mb-6 inline-flex items-center gap-2.5 rounded-full border border-cyan-300/25 bg-[#081933]/75 px-3.5 py-1.5 text-xs font-medium tracking-wide text-cyan-200 backdrop-blur-md sm:text-sm">
@@ -100,16 +106,14 @@ export function HeroSection() {
             id="hero-heading"
             className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]"
           >
-            Healthcare{" "}
-            <span className="text-[#0b2c49]">
-              Beyond Boundaries
-            </span>
+            Healthcare <span className="text-cyan-300">Beyond Boundaries</span>
           </h1>
 
           {/* Hero Description */}
           <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-200/90 sm:text-lg">
-            Connect with trusted medical specialists, discover the right healthcare services, and
-            manage your healthcare journey — all in one place.
+            Connect with trusted medical specialists, discover the right
+            healthcare services, and manage your healthcare journey — all in one
+            place.
           </p>
 
           {/* Doctor Search Interface */}
@@ -117,16 +121,19 @@ export function HeroSection() {
             onSubmit={handleSearch}
             role="search"
             aria-label="Search medical specialists"
-            className="mt-8 rounded-2xl border  bg-white/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-[#3b7cb1] sm:p-2.5"
+            className="mt-8 rounded-2xl border bg-white/78 p-2 shadow-[0_24px_60px_-15px_rgba(2,10,24,0.9),0_0_40px_-14px_rgba(34,211,238,0.28)] backdrop-blur-xl transition-colors focus-within:border-[#3b7cb1] sm:p-2.5"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto] md:items-center">
               {/* Specialty Input */}
-              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-[#539dd9]  focus-within:bg-white/[0.07]">
+              <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-[#539dd9] focus-within:bg-white/[0.07]">
                 <Stethoscope
                   className="mr-2.5 size-4 shrink-0 text-cyan-300"
                   aria-hidden="true"
                 />
-                <label htmlFor="hero-specialty" className="sr-only border-[#3b7cb1] border-2">
+                <label
+                  htmlFor="hero-specialty"
+                  className="sr-only border-2 border-[#3b7cb1]"
+                >
                   Specialty
                 </label>
                 <input
@@ -138,7 +145,7 @@ export function HeroSection() {
                   onChange={(event) => setSpecialty(event.target.value)}
                   placeholder="Specialty (e.g., Cardiology)"
                   autoComplete="off"
-                  className="h-12 w-full bg-transparent  text-sm text-black placeholder:text-slate-400 focus:outline-none"
+                  className="h-12 w-full bg-transparent text-sm text-black placeholder:text-slate-400 focus:outline-none"
                 />
                 <datalist id="hero-specialty-options">
                   {SPECIALTY_SUGGESTIONS.map((item) => (
@@ -149,7 +156,10 @@ export function HeroSection() {
 
               {/* City Input */}
               <div className="relative flex items-center rounded-xl border border-white/10 bg-white/[0.04] px-3.5 transition-colors focus-within:border-[#539dd9] focus-within:bg-white/[0.07]">
-                <MapPin className="mr-2.5 size-4 shrink-0 text-cyan-300" aria-hidden="true" />
+                <MapPin
+                  className="mr-2.5 size-4 shrink-0 text-cyan-300"
+                  aria-hidden="true"
+                />
                 <label htmlFor="hero-city" className="sr-only">
                   City
                 </label>
@@ -180,7 +190,7 @@ export function HeroSection() {
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
             <Link
               href="/ai-health-assistant"
-              className="group inline-flex items-center gap-2 font-medium text-cyan-200 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              className="group inline-flex items-center gap-2 font-medium text-cyan-200 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:outline-none"
             >
               <Bot className="size-4 text-cyan-300" aria-hidden="true" />
               <span>Consult AI Health Assistant</span>
@@ -192,7 +202,7 @@ export function HeroSection() {
 
             <a
               href="#how-it-works"
-              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70"
+              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-cyan-200 focus-visible:ring-2 focus-visible:ring-cyan-400/70 focus-visible:outline-none"
             >
               <span>Explore how it works</span>
             </a>
@@ -200,7 +210,10 @@ export function HeroSection() {
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md">
-              <ShieldCheck className="size-3.5 text-cyan-300" aria-hidden="true" />
+              <ShieldCheck
+                className="size-3.5 text-cyan-300"
+                aria-hidden="true"
+              />
               Verified Medical Specialists
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md">

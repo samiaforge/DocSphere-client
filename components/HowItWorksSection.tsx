@@ -1,4 +1,9 @@
-import { CalendarCheck, CreditCard, SearchCheck, Stethoscope } from "lucide-react"
+import {
+  CalendarCheck,
+  CreditCard,
+  SearchCheck,
+  Stethoscope,
+} from "lucide-react"
 
 const WORKFLOW_STEPS = [
   {
@@ -45,18 +50,18 @@ export function HowItWorksSection() {
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase ">
+          <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
             How It Works
           </p>
           <h2
             id="how-it-works-heading"
-            className="mt-2.5 text-3xl font-bold tracking-tight text-black sm:text-4xl"
+            className="mt-2.5 text-3xl font-bold tracking-tight text-[#173B5B] sm:text-4xl"
           >
             Seamless care from discovery to consultation.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-            Four clear steps connect you with verified specialists while keeping schedules,
-            payments, and consultation records organized.
+            Four clear steps connect you with verified specialists while keeping
+            schedules, payments, and consultation records organized.
           </p>
         </div>
 
@@ -66,10 +71,10 @@ export function HowItWorksSection() {
             return (
               <article
                 key={item.step}
-                className="group relative flex h-full flex-col rounded-2xl border border-border bg-card/85 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/50 hover:bg-card "
+                className="group relative flex h-full flex-col rounded-2xl border border-border bg-card/85 p-6 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-400/50 hover:bg-card"
               >
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex size-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-[#285b85] transition-colors group-hover:bg-sky-100  ">
+                  <span className="inline-flex size-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-[#285b85] transition-colors group-hover:bg-sky-100">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <span className="font-mono text-xs font-semibold text-[#285b85]/80 dark:text-cyan-300/70">
@@ -77,7 +82,9 @@ export function HowItWorksSection() {
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-lg font-semibold text-card-foreground">{item.title}</h3>
+                <h3 className="mt-5 text-lg font-semibold text-card-foreground">
+                  {item.title}
+                </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {item.description}
                 </p>

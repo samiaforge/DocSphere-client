@@ -26,11 +26,16 @@ export default async function HomePage() {
 
       {specialists.length > 0 && (
         <section aria-label="Featured specialists" className="bg-white">
-         
-    <h2 className="text-[#0c3e8a] text-4xl font-bold pt-22 ml-38" >Meet Our Specialists</h2>
-    <p className="ml-38 pt-2">Connect with qualified healthcare professionals.</p>
+          <div className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+            <h2 className="text-3xl font-bold tracking-tight text-[#173B5B] sm:text-4xl">
+              Meet Our Specialists
+            </h2>
+            <p className="mt-3 text-base text-[#52718C]">
+              Connect with qualified healthcare professionals.
+            </p>
+          </div>
 
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
               {specialists.map((specialist) => (
                 <DoctorCard key={specialist._id} specialist={specialist} />
@@ -40,7 +45,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <ClinicsDepartmentsPage/>
+      <ClinicsDepartmentsPage />
 
       <HowItWorksSection />
     </main>
