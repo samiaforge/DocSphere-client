@@ -1,4 +1,6 @@
 
+import { getApiBaseUrl } from "./api-base";
+
 export interface Department {
   _id: string;
   name: string;
@@ -17,11 +19,7 @@ interface DepartmentApiResponse {
 }
 
 export async function getDepartments(): Promise<Department[]> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-  }
+  const apiUrl = getApiBaseUrl();
 
   const response = await fetch(`${apiUrl}/departments`, {
     cache: "no-store",

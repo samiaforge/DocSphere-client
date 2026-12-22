@@ -1,3 +1,5 @@
+import { getApiBaseUrl } from "./api-base";
+
 export const SPECIALIST_DEPARTMENTS = [
   "Cardiology",
   "Dermatology",
@@ -171,11 +173,7 @@ export async function getSpecialists(
   query: SpecialistQuery,
   init?: RequestInit,
 ): Promise<SpecialistListResult> {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
-
-  if (!apiUrl) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-  }
+  const apiUrl = getApiBaseUrl();
 
   const queryString = buildSpecialistQueryParams(query).toString();
   const response = await fetch(
