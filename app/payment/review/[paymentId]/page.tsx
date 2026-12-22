@@ -6,14 +6,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
-  Building2,
   CalendarDays,
   CheckCircle2,
-  Clock,
   CreditCard,
   Loader2,
   LockKeyhole,
-  Phone,
   Printer,
   Receipt,
   Stethoscope,
@@ -37,7 +34,7 @@ type PaymentStatus =
 
 interface PaymentDetail {
   _id: string;
-  appointmentId: string;
+  bookingId: string;
   patientUserId: string;
   transactionId: string;
   provider: string;
@@ -45,7 +42,7 @@ interface PaymentDetail {
   amountBDT: number;
   createdAt?: string;
   updatedAt?: string;
-  paidAt?: string | null;
+  receivedAt?: string | null;
 }
 
 interface AppointmentDetail {
@@ -240,7 +237,7 @@ export default function PaymentReviewPage() {
 
       // Fetch related appointment information
       const appointmentResponse = await fetch(
-        `${API_URL}/appointments/${encodeURIComponent(payment.appointmentId)}`,
+        `${API_URL}/appointments/${encodeURIComponent(payment.bookingId)}`,
         {
           headers,
           cache: "no-store",
@@ -456,7 +453,7 @@ export default function PaymentReviewPage() {
                 />
                 <DetailRow
                   label="Payment Date"
-                  value={formatDate(payment.paidAt || payment.updatedAt)}
+                  value={formatDate(payment.receivedAt || payment.updatedAt)}
                 />
                 <DetailRow
                   label="Payment Created"
@@ -507,7 +504,7 @@ export default function PaymentReviewPage() {
 
             <p className="text-center text-xs text-muted-foreground">
               <LockKeyhole className="mr-1 inline h-3.5 w-3.5" />
-              Payment information is retrieved from DocSphere's server.
+              Payment information is retrieved from DocSphere&apos;s server.
             </p>
 
           </div>

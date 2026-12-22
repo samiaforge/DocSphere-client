@@ -34,24 +34,33 @@ type SlotFormDialogProps = {
   onSubmit: (values: SlotFormValues) => Promise<void>;
 };
 
-const EMPTY_FORM: SlotFormValues = {
+/**
+ * Dialog-local form state. The fee is held as a string so an untouched input
+ * stays empty instead of rendering `0`, and is parsed back to a number on
+ * submit.
+ */
+type SlotFormState = Omit<SlotFormValues, "consultationFeeBDT"> & {
+  consultationFeeBDT: string;
+};
+
+const EMPTY_FORM: SlotFormState = {
   date: "",
   startTime: "",
   endTime: "",
-  consultationFeeBDT: 0,
+  consultationFeeBDT: "",
   mode: "online",
 };
 
 function getInitialForm(
   slot?: ConsultationSlot | null,
-): SlotFormValues {
+): SlotFormState {
   if (!slot) return { ...EMPTY_FORM };
 
   return {
     date: slot.date,
     startTime: slot.startTime,
     endTime: slot.endTime,
-    consultationFeeBDT: slot.consultationFeeBDT,
+    consultationFeeBDT: String(slot.consultationFeeBDT),
     mode: slot.mode,
   };
 }
@@ -62,7 +71,7 @@ export function SlotFormDialog({
   initialSlot,
   onSubmit,
 }: SlotFormDialogProps) {
-  const [form, setForm] = useState<SlotFormValues>(() =>
+  const [form, setForm] = useState<SlotFormState>(() =>
     getInitialForm(initialSlot),
   );
 
@@ -71,9 +80,9 @@ export function SlotFormDialog({
 
   const isEditing = Boolean(initialSlot);
 
-  const handleChange = <K extends keyof SlotFormValues>(
+  const handleChange = <K extends keyof SlotFormState>(
     field: K,
-    value: SlotFormValues[K],
+    value: SlotFormState[K],
   ) => {
     setForm((previous) => ({
       ...previous,
@@ -99,10 +108,13 @@ export function SlotFormDialog({
       return;
     }
 
+    const consultationFeeBDT = Number(form.consultationFeeBDT);
+
     if (
-      !Number.isFinite(form.consultationFeeBDT) ||
-      form.consultationFeeBDT < 0 ||
-      form.consultationFeeBDT > 100000
+      form.consultationFeeBDT.trim() === "" ||
+      !Number.isFinite(consultationFeeBDT) ||
+      consultationFeeBDT < 0 ||
+      consultationFeeBDT > 100000
     ) {
       setError("Fee must be between ৳0 and ৳100,000.");
       return;
@@ -111,7 +123,7 @@ export function SlotFormDialog({
     try {
       setLoading(true);
 
-      await onSubmit(form);
+      await onSubmit({ ...form, consultationFeeBDT });
 
       setForm({ ...EMPTY_FORM });
       onOpenChange(false);
@@ -204,7 +216,7 @@ export function SlotFormDialog({
               onChange={(event) =>
                 handleChange(
                   "consultationFeeBDT",
-                  Number(event.target.value),
+                  event.target.value,
                 )
               }
               required

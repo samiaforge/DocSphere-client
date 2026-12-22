@@ -23,6 +23,17 @@ import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
 import { getApiAccessToken } from "@/lib/auth-token";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const PAGE_SIZE = 10;
@@ -172,6 +183,8 @@ export default function PatientAppointmentsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] =
+    useState<PatientAppointment | null>(null);
 
   const fetchAppointments = useCallback(async () => {
     if (!API_URL) {
@@ -301,14 +314,22 @@ export default function PatientAppointmentsPage() {
     }
   };
 
-  const handleCancel = async (appointmentId: string) => {
-    if (!API_URL) return;
+  const handleCancel = (appointment: PatientAppointment) => {
+    setCancelTarget(appointment);
+  };
 
-    const confirmed = window.confirm(
-      "Are you sure you want to cancel this appointment?"
-    );
+  const keepAppointment = () => {
+    setCancelTarget(null);
+  };
 
-    if (!confirmed) return;
+  const confirmCancellation = async () => {
+    const appointment = cancelTarget;
+
+    setCancelTarget(null);
+
+    if (!API_URL || !appointment) return;
+
+    const appointmentId = appointment._id;
 
     setActionLoading(appointmentId);
 
@@ -620,7 +641,7 @@ export default function PatientAppointmentsPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                void handleCancel(appointment._id)
+                                handleCancel(appointment)
                               }
                               disabled={isBusy}
                               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
@@ -692,6 +713,37 @@ export default function PatientAppointmentsPage() {
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={cancelTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) keepAppointment();
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogMedia className="bg-red-50 text-red-600">
+              <XCircle />
+            </AlertDialogMedia>
+            <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to cancel this appointment?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={keepAppointment}>
+              Keep Appointment
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => void confirmCancellation()}
+            >
+              Confirm Cancellation
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

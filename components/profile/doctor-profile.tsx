@@ -811,7 +811,6 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
                     <FormField
                       id="specialtyTitle"
                       label="Specialty title"
-                      hint="For example: Consultant Cardiologist."
                       error={fieldErrors.specialtyTitle}
                     >
                       <input
@@ -1088,7 +1087,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
                     <button
                       type="submit"
                       disabled={isSaving}
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#08B9D1] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#079DB3] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#215888] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#079DB3] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {isSaving ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
