@@ -1,23 +1,39 @@
 import { HeroSection } from "@/components/HeroSection"
 import { HowItWorksSection } from "@/components/HowItWorksSection"
 import DoctorCard from "@/components/doctor-card"
+import { FeaturedReviewsSection } from "@/components/reviews/review-section"
+import {
+  FEATURED_REVIEW_LIMIT,
+  getFeaturedReviews,
+  type FeaturedReview,
+} from "@/lib/reviews"
 import { getSpecialists, type Specialist } from "@/lib/specialists"
 import ClinicsDepartmentsPage from "./clinics-departments/page"
 
 const HOME_SPECIALIST_LIMIT = 6
 
 export default async function HomePage() {
-  let specialists: Specialist[] = []
-
-  try {
-    const result = await getSpecialists({
+  const [specialistsResult, reviewsResult] = await Promise.allSettled([
+    getSpecialists({
       page: 1,
       limit: HOME_SPECIALIST_LIMIT,
       verified: true,
-    })
-    specialists = result.data
-  } catch (error) {
-    console.error("Failed to load specialists:", error)
+    }),
+    getFeaturedReviews(FEATURED_REVIEW_LIMIT),
+  ])
+
+  let specialists: Specialist[] = []
+  if (specialistsResult.status === "fulfilled") {
+    specialists = specialistsResult.value.data
+  } else {
+    console.error("Failed to load specialists:", specialistsResult.reason)
+  }
+
+  let featuredReviews: FeaturedReview[] = []
+  if (reviewsResult.status === "fulfilled") {
+    featuredReviews = reviewsResult.value
+  } else {
+    console.error("Failed to load featured reviews:", reviewsResult.reason)
   }
 
   return (
@@ -48,6 +64,8 @@ export default async function HomePage() {
       <ClinicsDepartmentsPage />
 
       <HowItWorksSection />
+
+      <FeaturedReviewsSection reviews={featuredReviews} />
     </main>
   )
 }
