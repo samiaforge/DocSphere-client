@@ -218,11 +218,19 @@ export function ReviewCarousel({ reviews }: { reviews: FeaturedReview[] }) {
         onKeyDown={handleKeyDown}
         className="cursor-grab touch-pan-y overflow-hidden px-1 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08b9d1] active:cursor-grabbing"
       >
-        <ul className="-ml-5 flex select-none">
+        <ul
+          className={cn(
+            "flex select-none",
+            reviews.length === 1 ? "justify-center" : "-ml-5",
+          )}
+        >
           {reviews.map((review, index) => (
             <li
               key={review._id}
-              className="min-w-0 shrink-0 grow-0 basis-full pl-5 sm:basis-1/2 lg:basis-1/3"
+              className={cn(
+                "min-w-0 shrink-0 grow-0 basis-full sm:basis-1/2 lg:basis-1/3",
+                reviews.length === 1 ? "px-0" : "pl-5",
+              )}
             >
               <ReviewCard
                 review={review}

@@ -41,7 +41,7 @@ export function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="relative scroll-mt-24 border-t border-border bg-white py-20 sm:py-24"
+      className="relative scroll-mt-24 border-t border-border bg-white py-16 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden="true"
@@ -49,7 +49,7 @@ export function HowItWorksSection() {
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
             How It Works
           </p>
@@ -65,7 +65,7 @@ export function HowItWorksSection() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
           {WORKFLOW_STEPS.map((item) => {
             const Icon = item.icon
             return (

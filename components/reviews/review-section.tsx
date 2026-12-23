@@ -17,7 +17,7 @@ export function FeaturedReviewsSection({ reviews }: FeaturedReviewsSectionProps)
     <section
       id="patient-reviews"
       aria-labelledby="featured-reviews-heading"
-      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f4f9fc_0%,#eef6fb_55%,#f8fbfd_100%)] py-20 sm:py-24"
+      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f4f9fc_0%,#eef6fb_55%,#f8fbfd_100%)] py-16 sm:py-20 lg:py-24"
     >
       <div
         aria-hidden="true"
@@ -29,7 +29,7 @@ export function FeaturedReviewsSection({ reviews }: FeaturedReviewsSectionProps)
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
             Patient Stories
           </p>
@@ -65,7 +65,7 @@ export function FeaturedReviewsSection({ reviews }: FeaturedReviewsSectionProps)
           </div>
         )}
 
-        <p className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#52718C]">
+        <p className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-xs font-medium text-[#52718C]">
           <span className="inline-flex items-center gap-1.5">
             <BadgeCheck aria-hidden="true" className="size-4 text-emerald-600" />
             Verified patient feedback
