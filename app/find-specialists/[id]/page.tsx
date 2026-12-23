@@ -4,7 +4,10 @@ import { ArrowLeft, AlertCircle, RefreshCw } from "lucide-react";
 
 import { DoctorProfileHeader } from "@/components/specialists-details/doctor-profile-header";
 import { DoctorQualifications } from "@/components/specialists-details/doctor-qualifications";
-import { PatientReviews } from "@/components/specialists-details/patient-reviews";
+import {
+  PatientReviews,
+  type PatientReviewItem,
+} from "@/components/specialists-details/patient-reviews";
 import { AppointmentBooking } from "@/components/specialists-details/appointment-booking";
 import type { Specialist } from "@/lib/specialists";
 
@@ -20,7 +23,22 @@ interface DoctorDetailsResponse {
   data?: Specialist;
 }
 
-async function getDoctorDetails(id: string): Promise<Specialist> {
+interface DoctorReviewsResponse {
+  success: boolean;
+  message: string;
+  data?: PatientReviewItem[];
+}
+
+/**
+ * The details endpoint also returns the rating summary aggregated from real
+ * review documents; older responses omit it, so it is optional here.
+ */
+type SpecialistDetails = Specialist & {
+  averageRating?: number | null;
+  totalReviews?: number;
+};
+
+async function getDoctorDetails(id: string): Promise<SpecialistDetails> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
   if (!apiUrl) {
@@ -43,15 +61,47 @@ async function getDoctorDetails(id: string): Promise<Specialist> {
   return result.data;
 }
 
+/**
+ * Public reviews of this specialist. A failure here only hides the review
+ * list, so the details page itself still renders.
+ */
+async function getDoctorReviews(id: string): Promise<PatientReviewItem[]> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!apiUrl) return [];
+
+  try {
+    const response = await fetch(
+      `${apiUrl}/specialists/${encodeURIComponent(id)}/reviews?limit=10`,
+      { cache: "no-store" }
+    );
+
+    const result: DoctorReviewsResponse = await response.json();
+
+    if (!response.ok || !result.success || !Array.isArray(result.data)) {
+      return [];
+    }
+
+    return result.data;
+  } catch (error) {
+    console.error("Failed to load doctor reviews:", error);
+    return [];
+  }
+}
+
 export default async function DoctorDetailsPage({
   params,
 }: DoctorDetailsPageProps) {
   const { id } = await params;
 
-  let specialist: Specialist;
+  let specialist: SpecialistDetails;
+  let reviews: PatientReviewItem[] = [];
 
   try {
-    specialist = await getDoctorDetails(id);
+    [specialist, reviews] = await Promise.all([
+      getDoctorDetails(id),
+      getDoctorReviews(id),
+    ]);
   } catch (error) {
     const message =
       error instanceof Error
@@ -102,7 +152,12 @@ export default async function DoctorDetailsPage({
 
           {/* Right Column */}
           <aside>
-            <PatientReviews />
+            <PatientReviews
+              doctorId={specialist._id}
+              reviews={reviews}
+              averageRating={specialist.averageRating ?? null}
+              totalReviews={specialist.totalReviews}
+            />
           </aside>
         </div>
 
