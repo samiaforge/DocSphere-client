@@ -16,7 +16,7 @@ export const DASHBOARD_ROLE_BY_USER_ROLE: Record<UserRole, DashboardRole> = {
 export const DASHBOARD_HOME_BY_USER_ROLE: Record<UserRole, string> = {
   user: "/dashboard/patient",
   operator: "/dashboard/operator",
-  admin: "/dashboard/admin",
+  admin: "/dashboard/admin/analytics",
 };
 
 /**

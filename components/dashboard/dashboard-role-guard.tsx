@@ -22,12 +22,7 @@ function GuardFallback() {
   );
 }
 
-/**
- * Client-side role gate for a dashboard workspace, backed by the live Better
- * Auth session:
- * - no session: redirect to login (the proxy normally handles this first);
- * - session with a different role: render the 404 not-found page.
- */
+
 export function DashboardRoleGuard({
   role,
   children,

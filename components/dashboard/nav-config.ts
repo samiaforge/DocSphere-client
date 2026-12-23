@@ -22,20 +22,14 @@ import type {
 
 const adminNav: DashboardNavSection[] = [
   {
-    label: "Overview",
+    label: "Management",
     items: [
       {
         title: "Analytics",
-        href: "/dashboard/admin",
+        href: "/dashboard/admin/analytics",
         icon: ChartNoAxesCombined,
         description: "Platform activity, revenue and growth at a glance.",
-        exact: true,
       },
-    ],
-  },
-  {
-    label: "Management",
-    items: [
       {
         title: "All Users",
         href: "/dashboard/admin/users",

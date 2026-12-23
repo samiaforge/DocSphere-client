@@ -42,7 +42,7 @@ const NAV_ITEMS: NavItem[] = [
 const PROFILE_ROUTE = "/profile";
 
 function getDashboardRoute(role: UserRole | null) {
-  if (role === "admin") return "/dashboard/admin";
+  if (role === "admin") return "/dashboard/admin/analytics";
   if (role === "operator") return "/dashboard/operator";
   return "/dashboard/patient";
 }
