@@ -142,15 +142,27 @@ async function fetchAdminAnalytics(): Promise<AdminAnalytics> {
     }
   );
 
-  const result = (await response.json()) as {
+  // The API can answer with an HTML error page (for example a proxy 404),
+  // which must not be parsed as JSON.
+  const contentType = response.headers.get("content-type") ?? "";
+  let result: {
     success?: boolean;
     message?: string;
     data?: AdminAnalytics;
-  };
+  } | null = null;
 
-  if (!response.ok || !result.success || !result.data) {
+  if (contentType.includes("application/json")) {
+    try {
+      result = await response.json();
+    } catch {
+      result = null;
+    }
+  }
+
+  if (!response.ok || !result?.success || !result.data) {
     throw new Error(
-      result.message || "Failed to load admin analytics."
+      result?.message ||
+        `Failed to load admin analytics (${response.status}). Please try again later.`
     );
   }
 
