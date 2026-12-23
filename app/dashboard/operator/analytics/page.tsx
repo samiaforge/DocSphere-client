@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Wallet,
   CalendarCheck,
@@ -49,6 +49,35 @@ type AnalyticsData = {
   monthlyRevenue: MonthlyRevenue[];
 };
 
+async function fetchOperatorAnalytics(): Promise<AnalyticsData> {
+  const tokenResponse = await authClient.token();
+  const token = tokenResponse.data?.token;
+
+  if (!token) {
+    throw new Error("Authentication token not found. Please log in again.");
+  }
+
+  const response = await fetch(
+    `${getApiBaseUrl()}/analytics/operator`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Failed to load analytics.");
+  }
+
+  return result.data as AnalyticsData;
+}
+
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat("en-BD", {
     style: "currency",
@@ -70,39 +99,47 @@ export default function OperatorAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchAnalytics = useCallback(async () => {
+  // Initial API request
+  useEffect(() => {
+    let active = true;
+
+    const loadAnalytics = async () => {
+      try {
+        const data = await fetchOperatorAnalytics();
+
+        if (active) {
+          setAnalytics(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Something went wrong while loading analytics."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void loadAnalytics();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Manual refresh
+  const handleRefresh = async () => {
     setLoading(true);
     setError("");
 
     try {
-      const tokenResponse = await authClient.token();
-      const token = tokenResponse.data?.token;
-
-      if (!token) {
-        throw new Error("Authentication token not found. Please log in again.");
-      }
-
-      const response = await fetch(
-        `${getApiBaseUrl()}/analytics/operator`,
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          cache: "no-store",
-        }
-      );
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Failed to load analytics."
-        );
-      }
-
-      setAnalytics(result.data);
+      const data = await fetchOperatorAnalytics();
+      setAnalytics(data);
     } catch (err) {
       setError(
         err instanceof Error
@@ -112,11 +149,7 @@ export default function OperatorAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    void fetchAnalytics();
-  }, [fetchAnalytics]);
+  };
 
   if (loading && !analytics) {
     return (
@@ -137,6 +170,7 @@ export default function OperatorAnalyticsPage() {
         <div className="rounded-full bg-red-50 p-4">
           <ChartNoAxesCombined className="h-8 w-8 text-red-500" />
         </div>
+
         <div>
           <h2 className="font-semibold text-slate-900">
             Unable to load analytics
@@ -145,8 +179,9 @@ export default function OperatorAnalyticsPage() {
             {error}
           </p>
         </div>
+
         <button
-          onClick={fetchAnalytics}
+          onClick={handleRefresh}
           className="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
         >
           <RefreshCw size={15} />
@@ -249,6 +284,7 @@ export default function OperatorAnalyticsPage() {
 
   return (
     <div className="min-h-screen space-y-6 bg-slate-50/70 p-4 sm:p-6 lg:p-8">
+
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -267,7 +303,7 @@ export default function OperatorAnalyticsPage() {
         </div>
 
         <button
-          onClick={fetchAnalytics}
+          onClick={handleRefresh}
           disabled={loading}
           className="flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50 sm:self-auto"
         >
@@ -279,10 +315,11 @@ export default function OperatorAnalyticsPage() {
         </button>
       </div>
 
-      {error && (
+      {/* Refresh Error */}
+      {error && analytics && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <span>{error}</span>
-          <button onClick={fetchAnalytics} className="font-semibold">
+          <button onClick={handleRefresh} className="font-semibold">
             Retry
           </button>
         </div>
@@ -326,6 +363,7 @@ export default function OperatorAnalyticsPage() {
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+
         {/* Monthly Appointment Volume */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-3">
           <div className="mb-6 flex items-center justify-between gap-3">
@@ -336,6 +374,7 @@ export default function OperatorAnalyticsPage() {
                   Monthly Appointment Volume
                 </h2>
               </div>
+
               <p className="mt-1 text-xs text-slate-500">
                 Your monthly appointment activity
               </p>
@@ -395,6 +434,7 @@ export default function OperatorAnalyticsPage() {
                 Consultation Progress
               </h2>
             </div>
+
             <p className="mt-1 text-xs text-slate-500">
               Appointment status distribution
             </p>
@@ -541,8 +581,8 @@ function EmptyChart({ message }: { message: string }) {
       <div className="rounded-full bg-slate-50 p-4">
         <ChartNoAxesCombined className="h-7 w-7 text-slate-300" />
       </div>
+
       <p className="text-sm text-slate-400">{message}</p>
     </div>
   );
 }
-
