@@ -106,7 +106,7 @@ export function HeroSection() {
             id="hero-heading"
             className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]"
           >
-            Healthcare <span className="text-cyan-300">Beyond Boundaries</span>
+            Healthcare <span className="text-[#143856]">Beyond Boundaries</span>
           </h1>
 
           {/* Hero Description */}
