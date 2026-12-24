@@ -178,10 +178,10 @@ export function HeroSection() {
               {/* Search Submit Button */}
               <Button
                 type="submit"
-                className="h-12 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-sky-500 px-6 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-6px_rgba(34,211,238,0.65)] transition-all hover:from-cyan-300 hover:to-sky-400 md:w-auto"
+                className="h-12 w-full rounded-xl bg-gradient-to-r from-[#2d5980]  to-sky-600 px-6 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-6px_rgba(34,211,238,0.65)] transition-all hover:from-cyan-300 hover:to-sky-400 md:w-auto"
               >
-                <Search className="size-4" aria-hidden="true" />
-                <span>Search</span>
+                <Search className="size-4 text-white" aria-hidden="true" />
+                <span className="text-white">Search</span>
               </Button>
             </div>
           </form>

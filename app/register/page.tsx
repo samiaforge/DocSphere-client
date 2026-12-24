@@ -922,7 +922,7 @@ return (
               disabled={
                 loading || googleLoading || uploading || doctorApplicationSubmitted
               }
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#08B9D1] px-6 py-3.5 text-sm font-semibold text-[#10364B] transition-colors hover:bg-[#079CB3] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1d486e] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2d5980] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>

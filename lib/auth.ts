@@ -9,6 +9,7 @@ if (!mongoUri) {
   throw new Error("BETTER_AUTH_DB_URI environment variable is required.");
 }
 
+
 const client = new MongoClient(mongoUri);
 const db = client.db("docspheredb");
 

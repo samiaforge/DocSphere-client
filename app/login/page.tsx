@@ -403,7 +403,7 @@ function LoginPageContent() {
               <button
                 type="submit"
                 disabled={isLoading || googleLoading}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#08B9D1] text-sm font-bold text-[#10364B] shadow-sm transition hover:bg-[#079CB3] disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#173B5B] text-sm font-bold text-white shadow-sm transition hover:bg-[#2d5980]  disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <LogIn className="size-5" />
                 {isLoading ? "Signing in..." : "Login"}
