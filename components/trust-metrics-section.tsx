@@ -43,20 +43,11 @@ export function TrustMetricsSection() {
   return (
     <section
       aria-labelledby="trust-metrics-heading"
-      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-[linear-gradient(180deg,#ffffff_0%,#f1f8fc_55%,#eef6fb_100%)] py-16 sm:py-20 lg:py-24"
+      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-white py-16 sm:py-20 lg:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-[8%] size-72 rounded-full bg-sky-200/35 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 bottom-0 size-72 rounded-full bg-amber-200/35 blur-3xl"
-      />
-
       <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10 lg:px-8 xl:gap-16">
         {/* Left: copy + compact metric cards */}
-        <div className="max-w-xl">
+        <div className="lg:-mt-14 max-w-xl">
           <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
             <span
               aria-hidden="true"
@@ -101,15 +92,6 @@ export function TrustMetricsSection() {
 
         {/* Right: overlapping asymmetric 6-image collage */}
         <div className="relative mx-auto aspect-square w-full max-w-[420px] sm:max-w-[540px] lg:mx-0 lg:ml-auto lg:max-w-[600px]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-4 left-[10%] size-56 rounded-full bg-sky-200/50 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[2%] bottom-[2%] size-56 rounded-full bg-amber-200/45 blur-3xl"
-          />
-
           {COLLAGE_FRAMES.map((frame) => (
             <div
               key={frame.src}

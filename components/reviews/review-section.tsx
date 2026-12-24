@@ -17,17 +17,8 @@ export function FeaturedReviewsSection({ reviews }: FeaturedReviewsSectionProps)
     <section
       id="patient-reviews"
       aria-labelledby="featured-reviews-heading"
-      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-[linear-gradient(180deg,#f4f9fc_0%,#eef6fb_55%,#f8fbfd_100%)] py-16 sm:py-20 lg:py-24"
+      className="relative scroll-mt-24 overflow-hidden border-t border-border bg-white py-16 sm:py-20 lg:py-24"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-sky-200/40 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-20 bottom-0 size-80 rounded-full bg-cyan-200/35 blur-3xl"
-      />
-
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-[0.18em] text-[#285b85] uppercase">
