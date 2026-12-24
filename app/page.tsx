@@ -2,6 +2,7 @@ import { DepartmentCards } from "@/components/department-cards"
 import { HeroSection } from "@/components/HeroSection"
 import { HowItWorksSection } from "@/components/HowItWorksSection"
 import DoctorCard from "@/components/doctor-card"
+import { TrustMetricsSection } from "@/components/trust-metrics-section"
 import { FeaturedReviewsSection } from "@/components/reviews/review-section"
 import { getDepartments, type Department } from "@/lib/departments"
 import {
@@ -101,6 +102,8 @@ export default async function HomePage() {
       </section>
 
       <HowItWorksSection />
+
+      <TrustMetricsSection />
 
       <FeaturedReviewsSection reviews={featuredReviews} />
     </main>
