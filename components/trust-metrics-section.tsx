@@ -10,32 +10,32 @@ const COLLAGE_FRAMES = [
   {
     src: "/metric5.jpeg",
     alt: "Warm moment of patient-focused care at DocSphere",
-    position: "left-[0%] top-[4%] h-[40%] w-[30%] z-10",
+    position: "left-[0%] top-[4%] h-[33%] w-[28%] z-10",
   },
   {
     src: "/metric2.jpeg",
     alt: "Verified DocSphere healthcare specialist in consultation",
-    position: "left-[26%] top-[8%] h-[76%] w-[46%] z-20",
+    position: "left-[26%] top-[8%] h-[57%] w-[46%] z-20",
   },
   {
     src: "/metric.jpeg",
     alt: "Compassionate care shared between patient and specialist",
-    position: "left-[6%] top-[30%] h-[26%] w-[38%] z-30",
+    position: "left-[6%] top-[30%] h-[20%] w-[38%] z-30",
   },
   {
     src: "/metric3.jpeg",
     alt: "Trusted medical professional supporting patient health",
-    position: "left-[62%] top-[0%] h-[68%] w-[32%] z-30",
+    position: "left-[62%] top-[0%] h-[48%] w-[32%] z-30",
   },
   {
     src: "/metric4.jpeg",
     alt: "Patient care team working together",
-    position: "left-[14%] top-[52%] h-[40%] w-[26%] z-40",
+    position: "left-[14%] top-[50%] h-[30%] w-[26%] z-40",
   },
   {
     src: "/metric1.jpeg",
     alt: "Reassuring healthcare support for every patient",
-    position: "left-[65%] top-[64%] h-[34%] w-[28%] z-40",
+    position: "left-[65%] top-[45%] h-[30%] w-[28%] z-40",
   },
 ]
 
