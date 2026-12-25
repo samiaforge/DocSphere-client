@@ -116,6 +116,22 @@ export function updateMyDoctorProfileImage(profileImagePath: string) {
   );
 }
 
+/**
+ * Persists an already uploaded medical license/certificate URL in the doctor
+ * profile's `medicalLicenseUrl` field without touching any other field.
+ */
+export function updateMyDoctorProfileMedicalLicenseUrl(
+  medicalLicenseUrl: string,
+) {
+  return doctorApiRequest<{ medicalLicenseUrl?: string | null }>(
+    "/specialists/me",
+    {
+      method: "PATCH",
+      body: { medicalLicenseUrl },
+    },
+  );
+}
+
 export function isAbortError(error: unknown) {
   return (
     (error instanceof DOMException && error.name === "AbortError") ||

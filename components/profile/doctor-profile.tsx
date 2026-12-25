@@ -18,8 +18,8 @@ import {
   CalendarDays,
   CheckCircle2,
   CircleDollarSign,
+  Eye,
   FileText,
-  GraduationCap,
   Loader2,
   Mail,
   MapPin,
@@ -39,13 +39,16 @@ import {
   errorMessage,
   fetchMyDoctorProfile,
   isAbortError,
+  isSafeProfileImagePath,
   toDoctorProfileFormValues,
   updateMyDoctorProfile,
   updateMyDoctorProfileImage,
+  updateMyDoctorProfileMedicalLicenseUrl,
   validateDoctorProfileForm,
   type DoctorProfileFieldErrors,
   type DoctorProfileFormValues,
 } from "@/lib/doctor-profile";
+import { setDoctorProfileImage } from "@/lib/doctor-profile-image";
 import {
   uploadImageToBackend,
   validateImageFile,
@@ -82,10 +85,6 @@ function roleLabel(value: unknown) {
   if (role === "operator") return "Doctor / Operator";
   if (role === "user") return "Patient";
   return "Not available";
-}
-
-function formatFee(value: number) {
-  return `৳${value.toLocaleString()}`;
 }
 
 function formatDate(value?: string | null) {
@@ -313,6 +312,13 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
   const [imageMessage, setImageMessage] = useState("");
   const [imageError, setImageError] = useState("");
 
+  const licenseInputRef = useRef<HTMLInputElement>(null);
+  const [licenseUploadState, setLicenseUploadState] = useState<
+    "idle" | "uploading"
+  >("idle");
+  const [licenseMessage, setLicenseMessage] = useState("");
+  const [licenseError, setLicenseError] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
@@ -327,6 +333,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
 
         setProfile(result.data);
         setForm(toDoctorProfileFormValues(result.data));
+        setDoctorProfileImage(result.data.profileImagePath ?? null);
         setLoadState("success");
       } catch (error) {
         if (!active || isAbortError(error)) return;
@@ -375,6 +382,8 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
     setSaveError("");
     setImageMessage("");
     setImageError("");
+    setLicenseMessage("");
+    setLicenseError("");
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -404,6 +413,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
         const refreshed = await fetchMyDoctorProfile();
         setProfile(refreshed.data);
         setForm(toDoctorProfileFormValues(refreshed.data));
+        setDoctorProfileImage(refreshed.data.profileImagePath ?? null);
         setFieldErrors({});
       } catch {
         setSaveError(
@@ -455,6 +465,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
       setProfile((current) =>
         current ? { ...current, profileImagePath: imageUrl } : current,
       );
+      setDoctorProfileImage(imageUrl);
       setFieldErrors((current) => {
         if (!current.profileImagePath) return current;
         const next = { ...current };
@@ -471,9 +482,56 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
     }
   }
 
+  async function handleLicenseUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Allow selecting the same file again after a failed attempt.
+    event.target.value = "";
+
+    if (
+      !file ||
+      saveState === "saving" ||
+      licenseUploadState === "uploading"
+    ) {
+      return;
+    }
+
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setLicenseMessage("");
+      setLicenseError(validationError);
+      return;
+    }
+
+    setLicenseMessage("");
+    setLicenseError("");
+    setLicenseUploadState("uploading");
+
+    try {
+      const imageUrl = await uploadImageToBackend(file);
+      // Persist the returned URL only in medicalLicenseUrl.
+      await updateMyDoctorProfileMedicalLicenseUrl(imageUrl);
+
+      setProfile((current) =>
+        current ? { ...current, medicalLicenseUrl: imageUrl } : current,
+      );
+      setLicenseMessage("Medical license / certificate uploaded and saved.");
+    } catch (error) {
+      setLicenseError(
+        errorMessage(error, "Unable to upload the medical license / certificate."),
+      );
+    } finally {
+      setLicenseUploadState("idle");
+    }
+  }
+
   const isSaving = saveState === "saving";
   const isUploading = imageUploadState === "uploading";
+  const isLicenseUploading = licenseUploadState === "uploading";
   const imagePreview = form?.profileImagePath ?? profile?.profileImagePath;
+  const rawLicenseUrl = profile?.medicalLicenseUrl?.trim() ?? "";
+  const licenseUrl = isSafeProfileImagePath(rawLicenseUrl)
+    ? rawLicenseUrl
+    : null;
 
   return (
     <main className="min-h-screen bg-[#F2F6FA] px-4 pb-12 pt-28 sm:px-6 lg:px-8">
@@ -496,7 +554,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
 
             <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
               <Avatar
-                src={imagePreview || user.image}
+                src={imagePreview}
                 name={user.name}
                 email={user.email}
                 className="h-20 w-20 text-xl text-white ring-4 ring-cyan-300/30 ring-offset-2 ring-offset-[#173B5B]"
@@ -1029,6 +1087,99 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
                             "pl-9",
                           )}
                         />
+                      </div>
+                    </FormField>
+
+                    <FormField
+                      id="medicalLicenseUrl"
+                      label="Medical license / certificate"
+                      hint="Upload a photo or scan of your medical license or registration certificate for administrator verification (PNG, JPEG, WebP or GIF, up to 5MB)."
+                      className="sm:col-span-2"
+                    >
+                      <div className="flex flex-col gap-4 rounded-lg border border-[#E6EDF4] bg-[#F8FAFC] p-3 sm:flex-row sm:items-center">
+                        <div className="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#DCE5ED] bg-white text-xs text-[#8CA0B3]">
+                          {licenseUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={licenseUrl}
+                              alt="Medical license / certificate"
+                              className="h-full w-full object-contain"
+                              referrerPolicy="no-referrer"
+                              onError={(event) => {
+                                event.currentTarget.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            "No document"
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              ref={licenseInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif"
+                              onChange={handleLicenseUpload}
+                              disabled={isSaving || isLicenseUploading}
+                              className="hidden"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => licenseInputRef.current?.click()}
+                              disabled={isSaving || isLicenseUploading}
+                              className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#DCE5ED] bg-white px-4 py-2.5 text-sm font-semibold text-[#173B5B] transition hover:bg-[#F2F6FA] disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {isLicenseUploading ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <Upload className="h-4 w-4" />
+                              )}
+                              {isLicenseUploading
+                                ? "Uploading..."
+                                : licenseUrl
+                                  ? "Replace document"
+                                  : "Upload document"}
+                            </button>
+
+                            {licenseUrl && (
+                              <a
+                                href={licenseUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#087E8B] transition hover:underline"
+                              >
+                                <Eye className="h-4 w-4" />
+                                View full size
+                              </a>
+                            )}
+                          </div>
+
+                          <p className="text-xs text-[#8295A7]">
+                            {licenseUrl
+                              ? "Uploaded document is saved to your profile."
+                              : "No medical license / certificate uploaded yet."}
+                          </p>
+
+                          {licenseMessage && (
+                            <p
+                              role="status"
+                              className="text-xs font-medium text-emerald-700"
+                            >
+                              {licenseMessage}
+                            </p>
+                          )}
+
+                          {licenseError && (
+                            <p
+                              role="alert"
+                              className="text-xs font-medium text-red-600"
+                            >
+                              {licenseError}
+                            </p>
+                          )}
+                        </div>
                       </div>
                     </FormField>
 

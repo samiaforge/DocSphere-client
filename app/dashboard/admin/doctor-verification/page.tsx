@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Eye,
+  FileText,
   Loader2,
   Mail,
   MapPin,
@@ -16,13 +18,21 @@ import {
   RefreshCw,
   Search,
   Stethoscope,
+  ZoomIn,
   XCircle,
 } from "lucide-react"
 import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
+import { isSafeProfileImageReference } from "@/lib/image-url"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -258,9 +268,14 @@ function DetailContent({
   onToggleVerified: (next: boolean) => void
   verificationUpdating: boolean
 }) {
+  const [previewOpen, setPreviewOpen] = useState(false)
   const licenseDocument = doctor.licenseDocumentRef
   const licenseIsLink =
     typeof licenseDocument === "string" && /^https?:\/\//i.test(licenseDocument)
+  const rawMedicalLicenseUrl = doctor.medicalLicenseUrl?.trim() ?? ""
+  const medicalLicenseUrl = isSafeProfileImageReference(rawMedicalLicenseUrl)
+    ? rawMedicalLicenseUrl
+    : null
   const canToggleVerified = doctor.applicationStatus === "approved"
 
   return (
@@ -268,7 +283,7 @@ function DetailContent({
       <div className="flex items-start gap-4">
         <DoctorAvatar
           name={doctor.name}
-          image={doctor.profileImage}
+          image={doctor.profileImagePath ?? doctor.profileImage}
           className="h-16 w-16 text-base"
         />
 
@@ -333,23 +348,97 @@ function DetailContent({
             />
           </div>
           <div className="sm:col-span-2">
-            <InfoRow
-              label="License document"
-              value={
-                licenseIsLink && licenseDocument ? (
-                  <a
-                    href={licenseDocument}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-[#087E8B] underline underline-offset-2"
+            <p className="text-[11px] font-semibold tracking-wide text-[#8CA0B3] uppercase">
+              License Document
+            </p>
+
+            {medicalLicenseUrl ? (
+              <div className="mt-2 space-y-3 rounded-lg border border-[#E6EDF4] bg-[#F8FAFC] p-3">
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  aria-label="Preview medical license document full size"
+                  className="group block w-full overflow-hidden rounded-lg border border-[#DCE5ED] bg-white"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={medicalLicenseUrl}
+                    alt="Submitted medical license / certificate"
+                    referrerPolicy="no-referrer"
+                    className="mx-auto max-h-56 w-full object-contain transition group-hover:opacity-90"
+                  />
+                </button>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPreviewOpen(true)}
                   >
-                    Open submitted document
+                    <ZoomIn size={14} /> View full size
+                  </Button>
+                  <a
+                    href={medicalLicenseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#087E8B] underline underline-offset-2"
+                  >
+                    <ExternalLink size={13} /> Open in new tab
                   </a>
-                ) : (
-                  licenseDocument
-                )
-              }
-            />
+                </div>
+
+                <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+                  <DialogContent className="flex max-h-[90vh] max-w-4xl flex-col overflow-auto bg-white p-5">
+                    <DialogHeader>
+                      <DialogTitle className="text-[#173B5B]">
+                        License Document — {doctor.name ?? "Doctor"}
+                      </DialogTitle>
+                    </DialogHeader>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={medicalLicenseUrl}
+                      alt="Submitted medical license / certificate full size"
+                      referrerPolicy="no-referrer"
+                      className="mx-auto max-h-[75vh] max-w-full object-contain"
+                    />
+                    <div className="flex justify-end">
+                      <a
+                        href={medicalLicenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#087E8B] underline underline-offset-2"
+                      >
+                        <ExternalLink size={13} /> Open in new tab
+                      </a>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            ) : (
+              <div className="mt-2 rounded-lg border border-dashed border-[#DCE5ED] bg-[#F8FAFC] p-4">
+                <div className="flex items-center gap-2 text-sm text-[#52718C]">
+                  <FileText size={16} className="shrink-0" />
+                  <span>No medical license / certificate document uploaded.</span>
+                </div>
+                {licenseDocument ? (
+                  <p className="mt-2 text-xs text-[#6B8298]">
+                    {licenseIsLink ? (
+                      <a
+                        href={licenseDocument}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-[#087E8B] underline underline-offset-2"
+                      >
+                        Open legacy document reference
+                      </a>
+                    ) : (
+                      `Legacy document reference: ${licenseDocument}`
+                    )}
+                  </p>
+                ) : null}
+              </div>
+            )}
           </div>
           <InfoRow label="Profile image path" value={doctor.profileImagePath} />
         </div>
@@ -888,7 +977,7 @@ export default function DoctorVerificationPage() {
                       <div className="flex items-center gap-3">
                         <DoctorAvatar
                           name={item.name}
-                          image={item.profileImage}
+                          image={item.profileImagePath ?? item.profileImage}
                           className="h-10 w-10"
                         />
                         <div className="min-w-0">
@@ -1028,6 +1117,7 @@ export default function DoctorVerificationPage() {
 
             {detailState === "success" && detail && (
               <DetailContent
+                key={detail._id}
                 doctor={detail}
                 onToggleVerified={(next) => void updateVerifiedBadge(next)}
                 verificationUpdating={actionState === "verification"}

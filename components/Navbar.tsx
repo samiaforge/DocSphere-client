@@ -9,6 +9,7 @@ import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide
 import { Button } from "@/components/ui/button";
 import { authClient, useSession } from "@/lib/auth-client";
 import { normalizeRole, type UserRole } from "@/lib/auth-role";
+import { useDoctorProfileImage } from "@/lib/doctor-profile-image";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
@@ -138,6 +139,7 @@ export function Navbar() {
   const user = session?.user;
   const isAuthenticated = !!user;
   const role = normalizeRole(user?.role);
+  const doctorImage = useDoctorProfileImage(role === "operator", user?.id);
   const dashboardRoute = getDashboardRoute(role);
 
   const closeMobileMenu = React.useCallback(() => {
@@ -328,7 +330,7 @@ export function Navbar() {
                   <UserAvatar
                     name={user.name}
                     email={user.email}
-                    image={user.image}
+                    image={role === "operator" ? doctorImage : user.image}
                     sizeClassName="h-8 w-8"
                     textClassName="text-[11px]"
                   />
@@ -484,7 +486,7 @@ export function Navbar() {
                       <UserAvatar
                         name={user.name}
                         email={user.email}
-                        image={user.image}
+                        image={role === "operator" ? doctorImage : user.image}
                         sizeClassName="h-10 w-10"
                         textClassName="text-xs"
                       />

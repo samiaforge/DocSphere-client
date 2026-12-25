@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -155,9 +155,9 @@ async function createDoctorProfileAfterSignup(payload: {
   specialtyTitle: string;
   qualifications: string[];
   yearsOfExperience: number;
-  professionalDescription: string;
   consultationFeeBDT: number;
   medicalLicenseNumber: string;
+  medicalLicenseUrl: string;
   profileImagePath?: string;
   city: string;
   clinicAffiliation?: string;
@@ -229,12 +229,26 @@ function RegisterPageContent() {
   const [city, setCity] = useState("");
   const [yearsOfExperience, setYearsOfExperience] = useState("");
   const [qualifications, setQualifications] = useState("");
-  const [professionalDescription, setProfessionalDescription] = useState("");
+
+  const medicalLicenseInputRef = useRef<HTMLInputElement>(null);
+  const [medicalLicenseFile, setMedicalLicenseFile] = useState<File | null>(
+    null,
+  );
+  const [medicalLicensePreview, setMedicalLicensePreview] = useState<
+    string | null
+  >(null);
+  const [medicalLicenseUrl, setMedicalLicenseUrl] = useState<string | null>(
+    null,
+  );
+  const [medicalLicenseUploadError, setMedicalLicenseUploadError] = useState<
+    string | null
+  >(null);
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [medicalLicenseUploading, setMedicalLicenseUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [doctorApplicationSubmitted, setDoctorApplicationSubmitted] =
     useState(false);
@@ -251,6 +265,45 @@ function RegisterPageContent() {
 
     return () => window.clearTimeout(timer);
   }, [doctorApplicationSubmitted, router]);
+
+  // Release the local preview URL when replaced or when the page unmounts.
+  useEffect(() => {
+    return () => {
+      if (medicalLicensePreview) URL.revokeObjectURL(medicalLicensePreview);
+    };
+  }, [medicalLicensePreview]);
+
+  function handleMedicalLicenseChange(
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+
+    if (!file) return;
+
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setMedicalLicenseUploadError(validationError);
+      return;
+    }
+
+    setMedicalLicenseUploadError(null);
+    setError(null);
+    setMedicalLicenseUrl(null);
+    setMedicalLicenseFile(file);
+    setMedicalLicensePreview(URL.createObjectURL(file));
+  }
+
+  function clearMedicalLicense() {
+    if (medicalLicenseInputRef.current) {
+      medicalLicenseInputRef.current.value = "";
+    }
+    setMedicalLicenseFile(null);
+    setMedicalLicensePreview(null);
+    setMedicalLicenseUrl(null);
+    setMedicalLicenseUploadError(null);
+    setError(null);
+  }
 
   function handleImageUpload(
     event: React.ChangeEvent<HTMLInputElement>
@@ -289,10 +342,14 @@ function RegisterPageContent() {
         !consultationFee ||
         !city.trim() ||
         !yearsOfExperience.trim() ||
-        !qualifications.trim() ||
-        !professionalDescription.trim()
+        !qualifications.trim()
       ) {
         setError("Please complete all required specialist credentials.");
+        return;
+      }
+
+      if (!medicalLicenseFile && !medicalLicenseUrl) {
+        setError("Please upload your medical license or certificate image.");
         return;
       }
 
@@ -317,10 +374,6 @@ function RegisterPageContent() {
         return;
       }
 
-      if (professionalDescription.trim().length < 20) {
-        setError("Professional description must be at least 20 characters.");
-        return;
-      }
     }
 
     setLoading(true);
@@ -374,14 +427,39 @@ function RegisterPageContent() {
           }
         }
 
+        let savedMedicalLicenseUrl = medicalLicenseUrl;
+        if (!savedMedicalLicenseUrl && medicalLicenseFile) {
+          setMedicalLicenseUploading(true);
+          try {
+            savedMedicalLicenseUrl = await uploadImageToBackend(
+              medicalLicenseFile,
+            );
+            setMedicalLicenseUrl(savedMedicalLicenseUrl);
+          } catch (uploadError) {
+            setMedicalLicenseUploadError(
+              uploadError instanceof Error
+                ? uploadError.message
+                : "Medical license upload failed.",
+            );
+            return;
+          } finally {
+            setMedicalLicenseUploading(false);
+          }
+        }
+
+        if (!savedMedicalLicenseUrl) {
+          setError("Please upload your medical license or certificate image.");
+          return;
+        }
+
         const payload: {
           department: string;
           specialtyTitle: string;
           qualifications: string[];
           yearsOfExperience: number;
-          professionalDescription: string;
           consultationFeeBDT: number;
           medicalLicenseNumber: string;
+          medicalLicenseUrl: string;
           profileImagePath?: string;
           city: string;
           clinicAffiliation?: string;
@@ -390,9 +468,9 @@ function RegisterPageContent() {
           specialtyTitle: specialtyTitle.trim(),
           qualifications: qualificationItems,
           yearsOfExperience: Number(yearsOfExperience),
-          professionalDescription: professionalDescription.trim(),
           consultationFeeBDT: Number(consultationFee),
           medicalLicenseNumber: licenseNumber.trim(),
+          medicalLicenseUrl: savedMedicalLicenseUrl,
           city: city.trim(),
         };
 
@@ -890,20 +968,102 @@ return (
                     />
                   </label>
 
-                  <label className="block sm:col-span-2">
+                  <div className="sm:col-span-2">
                     <span className="text-sm font-medium text-[#173B5B]">
-                      Professional Description *
+                      Medical License / Certificate *
                     </span>
-                    <textarea
-                      value={professionalDescription}
-                      onChange={(e) => setProfessionalDescription(e.target.value)}
-                      required
-                      minLength={20}
-                      rows={4}
-                      placeholder="Briefly describe your experience and areas of care."
-                      className="mt-2 w-full rounded-lg border border-[#DCE5ED] bg-white px-3 py-3 text-sm text-[#263746] outline-none focus:border-[#52718C]"
-                    />
-                  </label>
+                    <p className="mt-1 text-xs text-[#52718C]">
+                      Upload a photo or scan of your medical license or
+                      registration certificate for admin verification.
+                    </p>
+
+                    <div className="mt-2 flex flex-col gap-3 rounded-lg border border-[#DCE5ED] bg-white p-3 sm:flex-row sm:items-center">
+                      <div className="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#DCE5ED] bg-[#F2F6FA] text-xs text-[#8CA0B3]">
+                        {medicalLicensePreview || medicalLicenseUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={medicalLicensePreview || medicalLicenseUrl || ""}
+                            alt="Medical license preview"
+                            className="h-full w-full object-contain"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        ) : (
+                          "No document"
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#DCE5ED] bg-[#F2F6FA] px-3.5 py-2.5 text-sm font-medium text-[#173B5B] transition hover:bg-[#E7F0F7]">
+                            {medicalLicenseUploading ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Upload className="h-4 w-4" />
+                            )}
+                            <span>
+                              {medicalLicenseUploading
+                                ? "Uploading..."
+                                : medicalLicenseFile
+                                  ? "Change image"
+                                  : "Upload image"}
+                            </span>
+                            <input
+                              ref={medicalLicenseInputRef}
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif"
+                              className="hidden"
+                              disabled={loading || medicalLicenseUploading}
+                              onChange={handleMedicalLicenseChange}
+                            />
+                          </label>
+
+                          {(medicalLicenseFile || medicalLicenseUrl) && (
+                            <button
+                              type="button"
+                              onClick={clearMedicalLicense}
+                              disabled={loading || medicalLicenseUploading}
+                              className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#52718C] transition hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+
+                        <p className="text-xs text-[#8295A7]">
+                          PNG, JPEG, WebP or GIF, up to 5MB.
+                        </p>
+
+                        {medicalLicenseFile ? (
+                          <p
+                            role="status"
+                            className="truncate text-xs font-medium text-[#173B5B]"
+                          >
+                            {medicalLicenseUrl
+                              ? "Uploaded: "
+                              : "Selected: "}
+                            {medicalLicenseFile.name}
+                          </p>
+                        ) : null}
+
+                        {medicalLicenseUploading ? (
+                          <p role="status" className="text-xs text-[#52718C]">
+                            Uploading medical license to secure storage...
+                          </p>
+                        ) : null}
+
+                        {medicalLicenseUploadError ? (
+                          <p
+                            role="alert"
+                            className="text-xs font-medium text-red-600"
+                          >
+                            {medicalLicenseUploadError}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -920,14 +1080,22 @@ return (
             <button
               type="submit"
               disabled={
-                loading || googleLoading || uploading || doctorApplicationSubmitted
+                loading ||
+                googleLoading ||
+                uploading ||
+                medicalLicenseUploading ||
+                doctorApplicationSubmitted
               }
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1d486e] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#2d5980] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  {role === "operator" ? "Creating account & submitting application..." : "Creating Account..."}
+                  {role === "operator"
+                    ? uploading || medicalLicenseUploading
+                      ? "Uploading images..."
+                      : "Creating account & submitting application..."
+                    : "Creating Account..."}
                 </>
               ) : (
                 <>

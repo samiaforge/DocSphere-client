@@ -15,6 +15,7 @@ export interface DoctorListItem {
   name: string | null
   email: string | null
   profileImage: string | null
+  profileImagePath?: string | null
   department: string
   specialtyTitle: string
   medicalLicenseNumber: string
@@ -48,6 +49,7 @@ export interface DoctorDetail extends Omit<
   applicationStatus: ApplicationStatus
   isVerifiedBadge: boolean
   accountStatus: AccountState
+  medicalLicenseUrl: string | null
   licenseDocumentRef: string | null
   adminReview: AdminReview | null
   createdAt: string

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { authClient, useSession } from "@/lib/auth-client"
+import { useDoctorProfileImage } from "@/lib/doctor-profile-image"
 import type { DashboardHeaderProps } from "@/types/dashboard"
 import type { DashboardUser } from "@/types/user"
 
@@ -64,6 +65,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
   const [signingOut, setSigningOut] = useState(false)
 
   const user = session?.user
+  const doctorImage = useDoctorProfileImage(role === "operator", user?.id)
   const meta = dashboardRoleMeta[role]
   const title = getDashboardPageTitle(role, pathname)
 
@@ -113,7 +115,7 @@ export function DashboardHeader({ role }: DashboardHeaderProps) {
             <UserAvatar
               name={user.name}
               email={user.email}
-              image={user.image}
+              image={role === "operator" ? doctorImage : user.image}
             />
 
             <Button

@@ -33,6 +33,7 @@ export interface MyDoctorProfile {
   professionalDescription: string;
   consultationFeeBDT: number;
   medicalLicenseNumber: string;
+  medicalLicenseUrl?: string | null;
   profileImagePath?: string | null;
   city: string;
   clinicAffiliation?: string | null;
@@ -56,6 +57,7 @@ export interface DoctorProfileUpdateInput {
   professionalDescription: string;
   consultationFeeBDT: number;
   medicalLicenseNumber: string;
+  medicalLicenseUrl?: string;
   city: string;
   profileImagePath?: string;
   clinicAffiliation?: string;

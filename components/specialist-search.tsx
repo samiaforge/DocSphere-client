@@ -423,7 +423,7 @@ export default function SpecialistSearch({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#08B9D1] px-6 text-sm font-semibold text-white transition hover:bg-[#079DB3] focus:outline-none focus:ring-2 focus:ring-[#08B9D1]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#12446f] px-6 text-sm font-semibold text-white transition hover:bg-[#086597] focus:outline-none focus:ring-2 focus:ring-[#086597]/30 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
