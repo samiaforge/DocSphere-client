@@ -62,6 +62,15 @@ async function getVerifiedSessionUser() {
   };
 }
 
+/**
+ * Only include `phone` when the user supplied a non-empty value, so Better Auth
+ * never writes an empty string over an existing user's phone number.
+ */
+function optionalPhoneField(value: string): { phone?: string } {
+  const trimmed = value.trim();
+  return trimmed ? { phone: trimmed } : {};
+}
+
 function isExistingAccountError(error: unknown) {
   if (typeof error !== "object" || error === null) return false;
 
@@ -89,6 +98,7 @@ async function ensureAccountForDoctorApplication(input: {
   name: string;
   email: string;
   password: string;
+  phone: string;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const normalizedEmail = input.email.trim().toLowerCase();
   const existingSession = await getVerifiedSessionUser();
@@ -101,6 +111,7 @@ async function ensureAccountForDoctorApplication(input: {
     name: input.name,
     email: input.email,
     password: input.password,
+    ...optionalPhoneField(input.phone),
   });
 
   if (!signUpError) {
@@ -386,6 +397,7 @@ function RegisterPageContent() {
           name: name.trim(),
           email: email.trim(),
           password,
+          phone,
         });
         if (!account.ok) {
           setError(account.message);
@@ -499,6 +511,7 @@ function RegisterPageContent() {
         name: name.trim(),
         email: email.trim(),
         password,
+        ...optionalPhoneField(phone),
       });
 
       if (signUpError) {

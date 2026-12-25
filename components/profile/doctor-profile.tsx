@@ -30,7 +30,9 @@ import {
   Stethoscope,
   Upload,
   UserRound,
+  Banknote
 } from "lucide-react";
+
 
 import { normalizeRole } from "@/lib/auth-role";
 import {
@@ -991,7 +993,7 @@ export function DoctorProfile({ user }: DoctorProfileProps) {
                       error={fieldErrors.consultationFeeBDT}
                     >
                       <div className="relative">
-                        <CircleDollarSign className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8CA0B3]" />
+                        <Banknote className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8CA0B3]" />
                         <input
                           id="consultationFeeBDT"
                           type="number"

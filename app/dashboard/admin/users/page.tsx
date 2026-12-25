@@ -17,6 +17,7 @@ import { authClient } from "@/lib/auth-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const PAGE_SIZE = 10;
+const CONTACT_NOT_PROVIDED = "Contact not provided";
 
 type UserRole = "user" | "operator" | "admin";
 type UserStatus = "active" | "inactive";
@@ -28,7 +29,7 @@ type AdminUser = {
   image?: string;
   role: UserRole;
   status: UserStatus;
-  phone?: string;
+  phone?: string | null;
   bio?: string;
   createdAt: string;
 };
@@ -356,7 +357,7 @@ export default function AdminUsersPage() {
                     </td>
 
                     <td className="px-5 py-4 text-sm text-gray-600">
-                      {user.phone || "Not provided"}
+                      {user.phone || CONTACT_NOT_PROVIDED}
                     </td>
 
                     <td className="px-5 py-4 text-sm text-gray-600">
@@ -483,7 +484,7 @@ export default function AdminUsersPage() {
               />
               <DetailRow
                 label="Phone"
-                value={selectedUser.phone || "Not provided"}
+                value={selectedUser.phone || CONTACT_NOT_PROVIDED}
               />
               <DetailRow
                 label="Bio"

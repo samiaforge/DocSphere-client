@@ -19,6 +19,11 @@ export const sharedAuthOptions = {
         required: false,
         input: true,
       },
+      phone: {
+        type: "string",
+        required: false,
+        input: true,
+      },
     },
   },
   plugins: [

@@ -22,7 +22,7 @@ export const authClient = createAuthClient({
       ac: authAccessControl,
       roles: authRoles,
     }),
-    // Type-only: mirrors server additional user fields (e.g. bio) on the client.
+    // Type-only: mirrors server additional user fields (e.g. bio, phone) on the client.
     inferAdditionalFields<typeof auth>(),
   ],
 });

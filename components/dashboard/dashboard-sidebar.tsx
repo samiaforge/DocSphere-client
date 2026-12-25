@@ -23,6 +23,12 @@ import {
 } from "@/components/ui/sidebar"
 import type { DashboardSidebarProps } from "@/types/dashboard"
 
+const navButtonClassName =
+  "h-10 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-semibold data-[active=true]:text-sidebar-accent-foreground data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]"
+
+const mutedIconClassName = "text-[#BFD6E8]"
+const activeIconClassName = "text-[#08B9D1]"
+
 function isNavItemActive(pathname: string, href: string, exact?: boolean) {
   if (pathname === href) return true
   if (exact) return false
@@ -34,8 +40,8 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
   const meta = dashboardRoleMeta[role]
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-[#DCE5ED]">
-      <SidebarHeader className="border-b border-[#DCE5ED] p-2">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader className="border-b border-sidebar-border p-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -43,14 +49,14 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
               tooltip="DocSphere home"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-[#173B5B] text-white">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-[#08B9D1] text-[#10364B]">
                 <HeartPulse className="size-4" />
               </div>
               <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-bold text-[#173B5B]">
+                <span className="truncate text-sm font-bold text-white">
                   DocSphere
                 </span>
-                <span className="truncate text-xs font-medium text-[#52718C]">
+                <span className="truncate text-xs font-medium text-[#A9C6DC]">
                   {meta.workspace}
                 </span>
               </div>
@@ -59,16 +65,19 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="gap-2">
         {getDashboardNav(role).map((section) => (
-          <SidebarGroup key={section.label ?? section.items[0]?.href}>
+          <SidebarGroup
+            key={section.label ?? section.items[0]?.href}
+            className="gap-1 px-2 py-3"
+          >
             {section.label && (
-              <SidebarGroupLabel>{section.label}</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[#A9C6DC]">
+                {section.label}
+              </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              <SidebarMenu
-                className={role === "patient" ? "gap-1.5" : undefined}
-              >
+              <SidebarMenu>
                 {section.items.map((item) => {
                   const Icon = item.icon
                   const active = isNavItemActive(
@@ -84,8 +93,13 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
                         aria-current={active ? "page" : undefined}
                         tooltip={item.title}
                         render={<Link href={item.href} />}
+                        className={navButtonClassName}
                       >
-                        <Icon />
+                        <Icon
+                          className={
+                            active ? activeIconClassName : mutedIconClassName
+                          }
+                        />
                         <span>{item.title}</span>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -97,14 +111,15 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-[#DCE5ED]">
+      <SidebarFooter className="border-t border-sidebar-border p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Back to DocSphere"
               render={<Link href="/" />}
+              className={navButtonClassName}
             >
-              <ArrowLeft />
+              <ArrowLeft className={mutedIconClassName} />
               <span>Back to site</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
