@@ -49,7 +49,7 @@ export function DashboardSidebar({ role }: DashboardSidebarProps) {
               tooltip="DocSphere home"
               render={<Link href="/" />}
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-[#08B9D1] text-[#10364B]">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-[#ffffff] text-[#10364B]">
                 <HeartPulse className="size-4" />
               </div>
               <div className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
