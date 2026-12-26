@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined,
   ClipboardList,
   CreditCard,
+  FileText,
   LayoutDashboard,
   ReceiptText,
   UserRound,
@@ -81,6 +82,12 @@ const patientNav: DashboardNavSection[] = [
         icon: CalendarCheck,
         description:
           "View upcoming, in-progress, completed and cancelled consultations.",
+      },
+      {
+        title: "Prescriptions",
+        href: "/dashboard/patient/prescriptions",
+        icon: FileText,
+        description: "View digital prescriptions issued by your doctors.",
       },
       {
         title: "Payment History",

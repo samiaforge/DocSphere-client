@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ClipboardList,
   Clock,
   Hospital,
   Mail,
@@ -42,12 +43,17 @@ export type OperatorAppointment = {
   reasonForVisit?: string | null;
   medicalHistory?: MedicalDocumentReference[];
   notes?: string;
+  attendanceMarked?: boolean;
+  diagnosis?: string;
+  consultationNotes?: string;
+  meetingUrl?: string | null;
   consultationFeeBDT: number;
   patient?: QueuePatient;
 };
 
 type PatientQueueTableProps = {
   appointments: OperatorAppointment[];
+  onConsult: (appointment: OperatorAppointment) => void;
 };
 
 const appointmentStatusStyles: Record<AppointmentStatus, string> = {
@@ -63,14 +69,14 @@ const paymentStatusStyles: Record<PaymentStatus, string> = {
   refunded: "bg-slate-100 text-slate-600",
 };
 
-const formatDate = (date: string) =>
+export const formatDate = (date: string) =>
   new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 
-const formatTime = (time: string) => {
+export const formatTime = (time: string) => {
   const [hours, minutes] = time.split(":");
   const date = new Date();
   date.setHours(Number(hours), Number(minutes));
@@ -92,6 +98,7 @@ const getInitials = (name: string | null) =>
 
 export function PatientQueueTable({
   appointments,
+  onConsult,
 }: PatientQueueTableProps) {
   if (appointments.length === 0) {
     return (
@@ -114,7 +121,7 @@ export function PatientQueueTable({
   return (
     <div className="w-full overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[1060px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50">
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -126,11 +133,7 @@ export function PatientQueueTable({
               </th>
 
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Schedule
-              </th>
-
-              <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Mode
+                Schedule & Mode
               </th>
 
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -139,6 +142,10 @@ export function PatientQueueTable({
 
               <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
                 Status
+              </th>
+
+              <th className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Action
               </th>
             </tr>
           </thead>
@@ -212,14 +219,12 @@ export function PatientQueueTable({
                     {formatTime(appointment.startTime)} -{" "}
                     {formatTime(appointment.endTime)}
                   </p>
-                </td>
 
-                <td className="whitespace-nowrap px-5 py-4 align-middle">
-                  <span className="flex items-center gap-1.5 text-sm capitalize text-gray-600">
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700">
                     {appointment.mode === "online" ? (
-                      <Video className="h-4 w-4 shrink-0 text-gray-400" />
+                      <Video className="h-3.5 w-3.5" />
                     ) : (
-                      <Hospital className="h-4 w-4 shrink-0 text-gray-400" />
+                      <Hospital className="h-3.5 w-3.5" />
                     )}
                     {appointment.mode === "online" ? "Online" : "In-person"}
                   </span>
@@ -243,6 +248,32 @@ export function PatientQueueTable({
                   >
                     {appointment.status.replace("-", " ")}
                   </span>
+                </td>
+
+                <td className="whitespace-nowrap px-5 py-4 align-middle">
+                  <div className="flex items-center gap-2">
+                    {appointment.meetingUrl && (
+                      <a
+                        href={appointment.meetingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Join Meeting"
+                        aria-label="Join Meeting"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-green-200 bg-green-50 text-green-700 transition hover:bg-green-100"
+                      >
+                        <Video className="h-4 w-4" />
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => onConsult(appointment)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#173B5B] px-3 text-xs font-semibold text-white transition hover:bg-[#10364B]"
+                    >
+                      <ClipboardList className="h-3.5 w-3.5" />
+                      Consult & Rx
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

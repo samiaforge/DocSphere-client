@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Loader2,
   Stethoscope,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -416,6 +417,14 @@ export default function PatientAppointmentsPage() {
           >
             <Plus className="h-4 w-4" />
             Book Consultation
+          </Link>
+
+          <Link
+            href="/dashboard/patient/prescriptions"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+          >
+            <FileText className="h-4 w-4" />
+            My Prescriptions
           </Link>
 
           <Link

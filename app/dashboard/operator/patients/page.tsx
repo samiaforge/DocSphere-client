@@ -2,8 +2,9 @@
 
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, Search, Users } from "lucide-react";
+import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { getApiAccessToken } from "@/lib/auth-token";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,10 @@ import {
   PatientQueueTable,
   type OperatorAppointment,
 } from "@/components/operator/patients/patient-queue-table";
+import {
+  ConsultationModal,
+  type ConsultationFormValues,
+} from "@/components/operator/patients/consultation-modal";
 
 type QueueMeta = {
   page: number;
@@ -33,20 +38,11 @@ const INITIAL_META: QueueMeta = {
   hasPrevPage: false,
 };
 
-const getToken = async () => {
-  const result = await authClient.token();
-  const token = result.data?.token;
-
-  if (!token) {
-    throw new Error("Authentication required. Please sign in again.");
-  }
-
-  return token;
-};
-
 export default function OperatorPatientsPage() {
   const [appointments, setAppointments] = useState<OperatorAppointment[]>([]);
   const [meta, setMeta] = useState<QueueMeta>(INITIAL_META);
+  const [selectedAppointment, setSelectedAppointment] =
+    useState<OperatorAppointment | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -70,7 +66,7 @@ export default function OperatorPatientsPage() {
         throw new Error("API URL is not configured.");
       }
 
-      const token = await getToken();
+      const token = await getApiAccessToken();
 
       const params = new URLSearchParams({
         page: String(page),
@@ -161,6 +157,45 @@ export default function OperatorPatientsPage() {
     setStatusFilter("");
     setDateFilter("");
     setPage(1);
+  };
+
+  const handleSaveConsultation = async (
+    appointmentId: string,
+    values: ConsultationFormValues,
+  ) => {
+    if (!API_URL) {
+      throw new Error("API URL is not configured.");
+    }
+
+    const token = await getApiAccessToken();
+
+    const response = await fetch(
+      `${API_URL}/prescriptions/appointment/${appointmentId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(values),
+      },
+    );
+
+    const result = await response
+      .json()
+      .catch(() => ({} as { message?: string; errors?: string[] }));
+
+    if (!response.ok) {
+      throw new Error(
+        result.errors?.join(" ") ||
+          result.message ||
+          "Failed to save consultation and issue prescription.",
+      );
+    }
+
+    toast.success("Consultation saved and prescription issued.");
+    setSelectedAppointment(null);
+    await fetchQueue();
   };
 
   return (
@@ -312,7 +347,10 @@ export default function OperatorPatientsPage() {
             </Button>
           </div>
         ) : (
-          <PatientQueueTable appointments={appointments} />
+          <PatientQueueTable
+            appointments={appointments}
+            onConsult={setSelectedAppointment}
+          />
         )}
       </div>
 
@@ -344,6 +382,17 @@ export default function OperatorPatientsPage() {
           </div>
         </div>
       )}
+
+      {/* Consultation & Rx */}
+      <ConsultationModal
+        key={selectedAppointment?._id ?? "no-appointment"}
+        appointment={selectedAppointment}
+        open={selectedAppointment !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedAppointment(null);
+        }}
+        onSubmit={handleSaveConsultation}
+      />
     </div>
   );
 }
