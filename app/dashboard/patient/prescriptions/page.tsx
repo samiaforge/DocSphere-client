@@ -10,10 +10,7 @@ import {
   Search,
 } from "lucide-react";
 
-import { getApiAccessToken } from "@/lib/auth-token";
 import type { ApiEnvelope } from "@/types/api";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type Prescription = {
   _id: string;
@@ -73,6 +70,22 @@ const formatIssuedAt = (value: string) => {
   });
 };
 
+const requestPrescriptions = async (): Promise<Prescription[]> => {
+  const response = await fetch("/api/prescriptions/me", {
+    cache: "no-store",
+  });
+
+  const result: ApiEnvelope<Prescription[]> = await response
+    .json()
+    .catch(() => ({ success: false, message: "Failed to load prescriptions." }));
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.message || "Failed to load prescriptions.");
+  }
+
+  return Array.isArray(result.data) ? result.data : [];
+};
+
 export default function PatientPrescriptionsPage() {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [searchInput, setSearchInput] = useState("");
@@ -81,37 +94,13 @@ export default function PatientPrescriptionsPage() {
   const [error, setError] = useState("");
 
   const fetchPrescriptions = useCallback(async () => {
-    if (!API_URL) {
-      setError("API URL is not configured.");
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     setError("");
 
     try {
-      const token = await getApiAccessToken();
-      const response = await fetch(`${API_URL}/prescriptions/me`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        cache: "no-store",
-      });
-
-      const result: ApiEnvelope<Prescription[]> = await response
-        .json()
-        .catch(() => ({ success: false, message: "Failed to load prescriptions." }));
-
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to load prescriptions.");
-      }
-
-      setPrescriptions(Array.isArray(result.data) ? result.data : []);
+      setPrescriptions(await requestPrescriptions());
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
       setPrescriptions([]);
     } finally {
       setLoading(false);
@@ -119,8 +108,26 @@ export default function PatientPrescriptionsPage() {
   }, []);
 
   useEffect(() => {
-    void fetchPrescriptions();
-  }, [fetchPrescriptions]);
+    let active = true;
+
+    requestPrescriptions()
+      .then((data) => {
+        if (active) setPrescriptions(data);
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Something went wrong.");
+          setPrescriptions([]);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const normalizedSearch = search.trim().toLowerCase();
   const visiblePrescriptions = normalizedSearch

@@ -11,7 +11,7 @@ if (!mongoUri) {
 
 
 const client = new MongoClient(mongoUri);
-const db = client.db("docspheredb");
+export const db = client.db("docspheredb");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
