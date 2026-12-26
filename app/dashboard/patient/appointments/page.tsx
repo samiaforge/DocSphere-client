@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -186,15 +186,21 @@ export default function PatientAppointmentsPage() {
   const [cancelTarget, setCancelTarget] =
     useState<PatientAppointment | null>(null);
 
-  const fetchAppointments = useCallback(async () => {
+  const pollInFlight = useRef(false);
+
+  const fetchAppointments = useCallback(async (silent = false) => {
     if (!API_URL) {
-      setError("API URL is not configured.");
-      setLoading(false);
+      if (!silent) {
+        setError("API URL is not configured.");
+        setLoading(false);
+      }
       return;
     }
 
-    setLoading(true);
-    setError("");
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
 
     try {
       const tokenResult = await authClient.token();
@@ -238,14 +244,16 @@ export default function PatientAppointmentsPage() {
       setAppointments(Array.isArray(result.data) ? result.data : []);
       setMeta(result.meta ?? INITIAL_META);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong."
-      );
-      setAppointments([]);
+      if (!silent) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Something went wrong."
+        );
+        setAppointments([]);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [page, search, statusFilter]);
 
@@ -255,6 +263,23 @@ export default function PatientAppointmentsPage() {
     }, 300);
 
     return () => window.clearTimeout(timer);
+  }, [fetchAppointments]);
+
+  // Refresh statuses automatically so clock-driven cancellations and
+  // completions appear without a manual reload.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || pollInFlight.current) {
+        return;
+      }
+
+      pollInFlight.current = true;
+      void fetchAppointments(true).finally(() => {
+        pollInFlight.current = false;
+      });
+    }, 30000);
+
+    return () => window.clearInterval(interval);
   }, [fetchAppointments]);
 
   const handleSearch = (value: string) => {

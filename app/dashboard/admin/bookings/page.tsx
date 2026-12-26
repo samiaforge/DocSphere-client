@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Eye,
   Search,
@@ -133,10 +133,14 @@ export default function AdminBookingsPage() {
   const [selectedAppointment, setSelectedAppointment] =
     useState<Appointment | null>(null);
 
-  const fetchAppointments = useCallback(async () => {
+  const pollInFlight = useRef(false);
+
+  const fetchAppointments = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       const tokenResult = await authClient.token();
       const token = tokenResult.data?.token;
@@ -176,14 +180,16 @@ export default function AdminBookingsPage() {
       setTotal(responseData.meta?.total ?? 0);
       setTotalPages(responseData.meta?.totalPages ?? 1);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to load appointments."
-      );
-      setAppointments([]);
+      if (!silent) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to load appointments."
+        );
+        setAppointments([]);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [page, search]);
 
@@ -193,6 +199,23 @@ export default function AdminBookingsPage() {
     }, 300);
 
     return () => window.clearTimeout(timer);
+  }, [fetchAppointments]);
+
+  // Refresh statuses automatically so clock-driven cancellations and
+  // completions appear without a manual reload.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || pollInFlight.current) {
+        return;
+      }
+
+      pollInFlight.current = true;
+      void fetchAppointments(true).finally(() => {
+        pollInFlight.current = false;
+      });
+    }, 30000);
+
+    return () => window.clearInterval(interval);
   }, [fetchAppointments]);
 
   return (

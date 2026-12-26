@@ -614,7 +614,7 @@ export default function PaymentSummaryPage() {
                 type="button"
                 onClick={() => void handlePayNow()}
                 disabled={paying || !API_URL}
-                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#10364B] text-sm font-bold text-white transition hover:bg-[#075680] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#11425d] text-sm font-bold text-white transition hover:bg-[#075680] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {paying ? (
                   <Loader2 className="size-5 animate-spin" />

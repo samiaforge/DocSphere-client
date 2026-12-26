@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, Search, Users } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -57,10 +57,14 @@ export default function OperatorPatientsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
 
-  const fetchQueue = useCallback(async () => {
+  const pollInFlight = useRef(false);
+
+  const fetchQueue = useCallback(async (silent = false) => {
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) {
+        setLoading(true);
+        setError("");
+      }
 
       if (!API_URL) {
         throw new Error("API URL is not configured.");
@@ -98,13 +102,15 @@ export default function OperatorPatientsPage() {
       setAppointments(Array.isArray(result.data) ? result.data : []);
       setMeta(result.meta ?? INITIAL_META);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
-      setAppointments([]);
-      setMeta(INITIAL_META);
+      if (!silent) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong.",
+        );
+        setAppointments([]);
+        setMeta(INITIAL_META);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [page, search, statusFilter, dateFilter]);
 
@@ -114,6 +120,23 @@ export default function OperatorPatientsPage() {
     };
 
     void loadQueue();
+  }, [fetchQueue]);
+
+  // Refresh statuses automatically so clock-driven cancellations and
+  // completions appear without a manual reload.
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || pollInFlight.current) {
+        return;
+      }
+
+      pollInFlight.current = true;
+      void fetchQueue(true).finally(() => {
+        pollInFlight.current = false;
+      });
+    }, 30000);
+
+    return () => window.clearInterval(interval);
   }, [fetchQueue]);
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
