@@ -252,23 +252,25 @@ export function PatientQueueTable({
 
                 <td className="whitespace-nowrap px-5 py-4 align-middle">
                   <div className="flex items-center gap-2">
-                    {appointment.meetingUrl && (
-                      <a
-                        href={appointment.meetingUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="Join Meeting"
-                        aria-label="Join Meeting"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-green-200 bg-green-50 text-green-700 transition hover:bg-green-100"
-                      >
-                        <Video className="h-4 w-4" />
-                      </a>
-                    )}
+                    {appointment.meetingUrl &&
+                      appointment.mode === "online" && (
+                        <a
+                          href={appointment.meetingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Join Meeting"
+                          aria-label="Join Meeting"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-green-600 px-3 text-xs font-semibold text-white transition hover:bg-green-700"
+                        >
+                          <Video className="h-3.5 w-3.5" />
+                          Join
+                        </a>
+                      )}
 
                     <button
                       type="button"
                       onClick={() => onConsult(appointment)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#173B5B] px-3 text-xs font-semibold text-white transition hover:bg-[#10364B]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0c4372] px-3 text-xs font-semibold text-white transition hover:bg-[#10364B]"
                     >
                       <ClipboardList className="h-3.5 w-3.5" />
                       Consult & Rx
