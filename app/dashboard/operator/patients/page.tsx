@@ -163,29 +163,31 @@ export default function OperatorPatientsPage() {
     appointmentId: string,
     values: ConsultationFormValues,
   ) => {
-    if (!API_URL) {
-      throw new Error("API URL is not configured.");
-    }
+    let response: Response;
 
-    const token = await getApiAccessToken();
-
-    const response = await fetch(
-      `${API_URL}/prescriptions/appointment/${appointmentId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+    try {
+      response = await fetch(
+        `/api/prescriptions/appointment/${appointmentId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(values),
+          cache: "no-store",
         },
-        body: JSON.stringify(values),
-      },
-    );
+      );
+    } catch {
+      throw new Error(
+        "Unable to reach the prescription service. Check your connection and try again.",
+      );
+    }
 
     const result = await response
       .json()
-      .catch(() => ({} as { message?: string; errors?: string[] }));
+      .catch(() => ({} as { success?: boolean; message?: string; errors?: string[] }));
 
-    if (!response.ok) {
+    if (!response.ok || !result.success) {
       throw new Error(
         result.errors?.join(" ") ||
           result.message ||
@@ -193,7 +195,9 @@ export default function OperatorPatientsPage() {
       );
     }
 
-    toast.success("Consultation saved and prescription issued.");
+    toast.success(
+      result.message || "Consultation saved and prescription issued.",
+    );
     setSelectedAppointment(null);
     await fetchQueue();
   };

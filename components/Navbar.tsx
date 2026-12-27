@@ -406,7 +406,7 @@ export function Navbar() {
 
               <Link
                 href="/register"
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-[#084275] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#155b98]"
+                className="inline-flex h-9 items-center justify-center rounded-xl bg-[#084e8b] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#106ec0]"
               >
                 Register
               </Link>

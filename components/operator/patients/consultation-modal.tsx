@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Loader2, Paperclip } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   Dialog,
@@ -172,11 +173,12 @@ export function ConsultationModal({
         advice: form.advice.trim() || undefined,
       });
     } catch (err) {
-      setError(
+      const message =
         err instanceof Error
           ? err.message
-          : "Failed to save consultation. Please try again.",
-      );
+          : "Failed to save consultation. Please try again.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
