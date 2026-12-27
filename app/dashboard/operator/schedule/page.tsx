@@ -23,6 +23,7 @@ import {
   SlotFormDialog,
   type SlotFormValues,
 } from "@/components/operator/schedule/slot-form-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type SlotMeta = {
   page: number;
@@ -60,6 +61,9 @@ export default function SchedulePage() {
   const [selectedSlot, setSelectedSlot] =
     useState<ConsultationSlot | null>(null);
   const [dialogKey, setDialogKey] = useState(0);
+  const [slotToDelete, setSlotToDelete] =
+    useState<ConsultationSlot | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const getToken = async () => {
     const result = await authClient.token();
@@ -206,18 +210,19 @@ export default function SchedulePage() {
     }
   };
 
-  const handleDelete = async (slot: ConsultationSlot) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this consultation slot?",
-    );
+  const handleDelete = (slot: ConsultationSlot) => {
+    setSlotToDelete(slot);
+  };
 
-    if (!confirmed) return;
+  const handleConfirmDelete = async () => {
+    if (!slotToDelete) return;
 
     try {
+      setDeleteLoading(true);
       const token = await getToken();
 
       const response = await fetch(
-        `${API_URL}/slots/${slot._id}`,
+        `${API_URL}/slots/${slotToDelete._id}`,
         {
           method: "DELETE",
           headers: {
@@ -235,6 +240,7 @@ export default function SchedulePage() {
       }
 
       toast.success("Consultation slot deleted successfully.");
+      setSlotToDelete(null);
 
       await fetchSlots();
     } catch (err) {
@@ -243,6 +249,8 @@ export default function SchedulePage() {
           ? err.message
           : "Failed to delete consultation slot.",
       );
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -472,6 +480,19 @@ export default function SchedulePage() {
         onOpenChange={handleDialogOpenChange}
         initialSlot={selectedSlot}
         onSubmit={handleSaveSlot}
+      />
+
+      <ConfirmDialog
+        open={Boolean(slotToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setSlotToDelete(null);
+        }}
+        title="Delete consultation slot?"
+        description="This will permanently remove the selected consultation slot. This action cannot be undone."
+        confirmLabel="Delete Slot"
+        tone="destructive"
+        confirming={deleteLoading}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 
 import { authClient } from "@/lib/auth-client";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -61,6 +62,10 @@ export default function AdminDepartmentsPage() {
 
   const [form, setForm] =
     useState<DepartmentFormValues>(INITIAL_FORM);
+
+  const [departmentToDelete, setDepartmentToDelete] =
+    useState<Department | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -209,18 +214,19 @@ export default function AdminDepartmentsPage() {
     }
   }
 
-  async function handleDelete(department: Department) {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${department.name}?`,
-    );
+  function handleDelete(department: Department) {
+    setDepartmentToDelete(department);
+  }
 
-    if (!confirmed) return;
+  async function handleConfirmDelete() {
+    if (!departmentToDelete) return;
 
     try {
+      setDeleteLoading(true);
       const token = await getToken();
 
       const response = await fetch(
-        `${API_URL}/admin/departments/${department._id}`,
+        `${API_URL}/admin/departments/${departmentToDelete._id}`,
         {
           method: "DELETE",
           headers: {
@@ -238,6 +244,7 @@ export default function AdminDepartmentsPage() {
       }
 
       toast.success("Department deleted successfully.");
+      setDepartmentToDelete(null);
 
       if (departments.length === 1 && page > 1) {
         setPage((current) => current - 1);
@@ -250,6 +257,8 @@ export default function AdminDepartmentsPage() {
           ? error.message
           : "Could not delete department.",
       );
+    } finally {
+      setDeleteLoading(false);
     }
   }
 
@@ -596,6 +605,23 @@ export default function AdminDepartmentsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(departmentToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setDepartmentToDelete(null);
+        }}
+        title="Delete department?"
+        description={
+          departmentToDelete
+            ? `Are you sure you want to delete ${departmentToDelete.name}? This action cannot be undone.`
+            : "This action cannot be undone."
+        }
+        confirmLabel="Delete Department"
+        tone="destructive"
+        confirming={deleteLoading}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

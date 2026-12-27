@@ -172,8 +172,14 @@ export default function Footer() {
 
         
 
+                {/* Medical disclaimer */}
+        <p className="mt-10 border-t border-cyan-100/15 pt-6 text-xs leading-6 text-slate-300/70">
+          <span className="font-semibold text-slate-200/85">Medical Disclaimer:</span>{" "}
+          DocSphere provides general health information and care coordination tools and does not replace professional medical advice, diagnosis, or treatment. In an emergency, call your local emergency number or seek immediate medical care.
+        </p>
+
         {/* Copyright */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-cyan-100/15 pt-6 text-center sm:flex-row sm:text-left">
+        <div className="mt-4 flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-slate-300/70">
             © {new Date().getFullYear()} DocSphere. All rights reserved.
           </p>

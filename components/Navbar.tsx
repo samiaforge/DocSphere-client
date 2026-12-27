@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { authClient, useSession } from "@/lib/auth-client";
@@ -46,6 +47,13 @@ function getDashboardRoute(role: UserRole | null) {
   if (role === "admin") return "/dashboard/admin/analytics";
   if (role === "operator") return "/dashboard/operator";
   return "/dashboard/patient";
+}
+
+function getRoleLabel(role: UserRole | null) {
+  if (role === "admin") return "Admin";
+  if (role === "operator") return "Doctor";
+  if (role === "user") return "Patient";
+  return null;
 }
 
 function getFirstName(name: string | null | undefined) {
@@ -141,6 +149,7 @@ export function Navbar() {
   const role = normalizeRole(user?.role);
   const doctorImage = useDoctorProfileImage(role === "operator", user?.id);
   const dashboardRoute = getDashboardRoute(role);
+  const roleLabel = getRoleLabel(role);
 
   const closeMobileMenu = React.useCallback(() => {
     setOpenForPath(null);
@@ -227,6 +236,7 @@ export function Navbar() {
 
     try {
       await authClient.signOut();
+      toast.success("Logged out successfully.");
     } finally {
       setSigningOut(false);
       router.push("/login");
@@ -351,10 +361,17 @@ export function Navbar() {
                   className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-xl border border-[#DCE5ED] bg-white p-1.5 shadow-[0_12px_30px_-12px_rgba(23,59,91,0.28)]"
                 >
                   <div className="border-b border-[#E7EDF3] px-3 py-2.5">
-                    <p className="truncate text-sm font-semibold text-[#173B5B]">
-                      {user.name || "DocSphere User"}
-                    </p>
-                    <p className="truncate text-xs text-[#52718C]">{user.email}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-[#173B5B]">
+                        {user.name || "DocSphere User"}
+                      </p>
+                      {roleLabel && (
+                        <span className="inline-flex shrink-0 items-center rounded-full bg-[#EAF1F7] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#173B5B]">
+                          {roleLabel}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-[#52718C]">{user.email}</p>
                   </div>
 
                   <Link
@@ -492,9 +509,16 @@ export function Navbar() {
                       />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-white">
-                        {getFirstName(user.name)}
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-semibold text-white">
+                          {getFirstName(user.name)}
+                        </p>
+                        {roleLabel && (
+                          <span className="inline-flex shrink-0 items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-cyan-50 ring-1 ring-white/15">
+                            {roleLabel}
+                          </span>
+                        )}
+                      </div>
                       <p className="truncate text-xs text-cyan-100/75">{user.email}</p>
                     </div>
                   </div>

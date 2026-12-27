@@ -36,5 +36,11 @@ export function isAuthPage(pathname: string): boolean {
  * to `/login` by the proxy.
  */
 export function isPublicPath(pathname: string): boolean {
-  return pathname === "/" || isAuthPage(pathname);
+  if (pathname === "/") return true;
+  if (isAuthPage(pathname)) return true;
+
+  // Public informational pages (and their subpaths).
+  return ["/about", "/contact"].some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
 }

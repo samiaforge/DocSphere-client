@@ -1,7 +1,7 @@
 
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   MapPin,
   Phone,
@@ -9,7 +9,11 @@ import {
   Clock,
   Send,
   ArrowUpRight,
+  Loader2,
 } from "lucide-react";
+import { toast } from "sonner";
+
+import { getApiBaseUrl } from "@/lib/api-base";
 
 const contactInfo = [
   {
@@ -34,24 +38,95 @@ const contactInfo = [
   },
 ];
 
+const ZINDABAZAR_MAP_EMBED_URL =
+  "https://www.openstreetmap.org/export/embed.html?bbox=91.8617%2C24.8899%2C91.8757%2C24.8999&layer=mapnik&marker=24.8949%2C91.8687";
+
+const ZINDABAZAR_MAP_LINK =
+  "https://www.openstreetmap.org/?mlat=24.8949&mlon=91.8687#map=16/24.8949/91.8687";
+
+type ContactFormFields = {
+  name: string;
+  email: string;
+  subject: string;
+  phone: string;
+  message: string;
+};
+
+const INITIAL_FORM: ContactFormFields = {
+  name: "",
+  email: "",
+  subject: "",
+  phone: "",
+  message: "",
+};
+
 export default function ContactPage() {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [form, setForm] = useState<ContactFormFields>(INITIAL_FORM);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
 
-    const formData = new FormData(event.currentTarget);
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const subject = form.subject.trim();
+    const message = form.message.trim();
+    const phone = form.phone.trim();
 
-    const name = formData.get("name");
-    const email = formData.get("email");
-    const phone = formData.get("phone") || "Not provided";
-    const message = formData.get("message");
+    if (!name || !email || !subject || !message) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
 
-    const subject = encodeURIComponent(`Contact message from ${name}`);
+    const payload: Record<string, string> = { name, email, subject, message };
+    if (phone) payload.phone = phone;
 
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\n\nMessage:\n${message}`
-    );
+    setIsSubmitting(true);
 
-    window.location.href = `mailto:support@docsphere.com?subject=${subject}&body=${body}`;
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/contact`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result = (await response.json().catch(() => null)) as
+        | { success?: boolean; message?: string; errors?: string[] }
+        | null;
+
+      if (!response.ok || !result?.success) {
+        const validationMessage =
+          Array.isArray(result?.errors) && result.errors.length > 0
+            ? result.errors[0]
+            : null;
+        throw new Error(
+          validationMessage ||
+            result?.message ||
+            "Could not send your message. Please try again.",
+        );
+      }
+
+      toast.success(result.message || "Your message has been received.");
+      setForm(INITIAL_FORM);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not send your message. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -152,6 +227,43 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
+
+            {/* Location reference map */}
+            <div className="mt-10">
+              <p className="text-sm font-semibold text-[#173B5B]">
+                Location Reference: Zindabazar, Sylhet, Bangladesh
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#52718C]">
+                Map shown for location reference only. This is not DocSphere&apos;s
+                physical office.
+              </p>
+
+              <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCE5ED] bg-white shadow-sm">
+                <div className="aspect-[4/3] w-full sm:aspect-video">
+                  <iframe
+                    title="Location reference map: Zindabazar, Sylhet, Bangladesh"
+                    src={ZINDABAZAR_MAP_EMBED_URL}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="h-full w-full border-0"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE5ED] bg-[#F8FAFC] px-4 py-3">
+                  <p className="text-xs text-[#52718C]">
+                    Interactive map powered by OpenStreetMap.
+                  </p>
+                  <a
+                    href={ZINDABAZAR_MAP_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#173B5B] transition hover:text-[#08B9D1]"
+                  >
+                    Open larger map
+                    <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right Side - Contact Form */}
@@ -197,7 +309,10 @@ export default function ContactPage() {
                   required
                   maxLength={100}
                   autoComplete="name"
-                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10"
+                  value={form.name}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
@@ -218,7 +333,33 @@ export default function ContactPage() {
                   required
                   maxLength={254}
                   autoComplete="email"
-                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10"
+                  value={form.email}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10 disabled:cursor-not-allowed disabled:opacity-60"
+                />
+              </div>
+
+              {/* Subject */}
+              <div>
+                <label
+                  htmlFor="subject"
+                  className="mb-2 block text-sm font-semibold text-[#173B5B]"
+                >
+                  Subject <span className="text-red-500">*</span>
+                </label>
+
+                <input
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  placeholder="How can we help?"
+                  required
+                  maxLength={200}
+                  value={form.subject}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
@@ -238,7 +379,10 @@ export default function ContactPage() {
                   placeholder="Enter your number"
                   maxLength={20}
                   autoComplete="tel"
-                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B]focus:ring-2 focus:ring-[#173B5B]/10"
+                  value={form.phone}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  className="w-full rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
@@ -258,7 +402,10 @@ export default function ContactPage() {
                   placeholder="Write a message..."
                   required
                   maxLength={2000}
-                  className="w-full resize-none rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10"
+                  value={form.message}
+                  onChange={handleChange}
+                  disabled={isSubmitting}
+                  className="w-full resize-none rounded-xl border border-[#DCE5ED] bg-white px-4 py-3.5 text-sm text-[#173B5B] outline-none transition placeholder:text-[#52718C]/60 focus:border-[#173B5B] focus:ring-2 focus:ring-[#173B5B]/10 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
 
@@ -296,15 +443,24 @@ export default function ContactPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173B5B] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#079DB3] focus:outline-none focus:ring-2 focus:ring-[#173B5B] focus:ring-offset-2"
+                disabled={isSubmitting}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#173B5B] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#079DB3] focus:outline-none focus:ring-2 focus:ring-[#173B5B] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Send Message
-                <Send size={18} strokeWidth={1.8} />
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    Send Message
+                    <Send size={18} strokeWidth={1.8} />
+                  </>
+                )}
               </button>
 
               <p className="text-center text-xs leading-5 text-[#52718C]">
-                Your message will be prepared in your default email
-                application.
+                We&apos;ll get back to you at the email address you provide.
               </p>
             </form>
           </div>
