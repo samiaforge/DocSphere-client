@@ -1,222 +1,183 @@
-# DocSphere — Doctor Appointment & Healthcare Management Platform
+# DocSphere — Healthcare & Doctor Appointment Platform
 
-DocSphere is a web-based healthcare management platform designed to simplify doctor discovery, appointment booking, online consultations, and prescription management. It provides dedicated dashboards for patients, doctors, and administrators to manage healthcare-related activities efficiently.
+DocSphere is a web-based healthcare platform that simplifies doctor discovery, appointment booking, online payments, and consultation management. It provides dedicated dashboards for patients, doctors, and administrators to manage healthcare services efficiently.
 
-## Live Application
+## Live Deployment
 
-- **Frontend:** [DocSphere Live](https://doc-sphere-client.vercel.app)
-- **Backend API:** [DocSphere Server](https://doc-sphere-server.vercel.app)
-- **Client Repository:** [GitHub Repository](https://github.com/samiaforge/DocSphere-client)
-- **Server Repository:** [GitHub Repository](https://github.com/samiaforge/DocSphere-server)
+- **Live Website:** https://doc-sphere-client.vercel.app
+- **Backend API:** https://doc-sphere-server.vercel.app
+- **Client Repository:** https://github.com/samiaforge/DocSphere-client
+- **Server Repository:** https://github.com/samiaforge/DocSphere-server
 
-## Features
+## Test Credentials
+
+Use the following accounts to explore the platform.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@doc.com | admin@doc.com |
+| Doctor / Operator | alinarahman@example.com | alinarahman@example.com |
+| Patient | arsen@lupin.com | arsen@lupin.com |
+
+
+## Key Features
 
 ### Patient
-- Register and securely log in.
-- Browse and search doctors by specialty.
-- View doctor profiles and consultation information.
+- Secure registration and login.
+- Search and browse verified doctors.
+- Filter doctors by specialty, location, and consultation fee.
+- View doctor profiles and reviews.
 - Book available appointment slots.
-- Manage appointments and track appointment status.
-- Complete online payments through SSLCommerz sandbox.
-- View payment history.
+- Manage and track appointments.
+- Online payment through SSLCommerz sandbox.
+- Payment history and transaction details.
 - Save favorite doctors.
-- Submit doctor reviews.
-- Access digital prescriptions and consultation advice.
-- Manage personal profile information.
+- View digital prescriptions and consultation advice.
+- Manage personal profile.
 
 ### Doctor (Operator)
-- Manage professional profiles.
-- Upload medical license/certificate information.
-- Manage consultation availability and appointment slots.
-- View and manage patient queues.
+- Manage professional profiles and medical credentials.
+- Manage availability and appointment schedules.
+- View patient queues and appointment details.
 - Access patient symptoms and available medical history.
-- Manage consultation progress and attendance.
+- Update consultation progress and attendance.
 - Record clinical diagnoses and consultation notes.
-- Issue digital prescriptions with medicine, dosage, frequency, and duration.
-- View dashboard analytics.
+- Issue digital prescriptions.
+- View consultation and revenue analytics.
 
 ### Administrator
-- Manage users and platform roles.
+- Manage platform users and roles.
 - Review and verify doctor profiles.
 - Manage doctor account status.
 - Oversee appointments and bookings.
-- Monitor transactions and payment information.
+- Monitor payment transactions.
 - View platform analytics.
 
 ### Additional Features
 - Role-based dashboard access.
-- Secure authentication using Better Auth.
-- JWT-based API authentication.
+- Better Auth authentication.
+- JWT-based API authorization.
+- Google authentication.
 - Responsive user interface.
 - Doctor reviews and ratings.
 - Online meeting integration for eligible appointments.
-- Dynamic appointment status management.
+- AI Health Assistant.
 
 ## Technology Stack
 
-### Frontend
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS v4
-- shadcn/ui
-- Base UI
-- Better Auth
-- Recharts
-- GSAP
-- Embla Carousel
-- Lucide React
+- **Framework:** Next.js 16
+- **Library:** React 19
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4
+- **UI Components:** shadcn/ui, Base UI
+- **Authentication:** Better Auth
+- **Charts:** Recharts
+- **Animations:** GSAP
+- **Carousel:** Embla Carousel
+- **Icons:** Lucide React
+- **Notifications:** Sonner
 
-### Backend
-- Node.js
-- Express.js 5
-- TypeScript
-- MongoDB Native Driver
-- Better Auth JWT verification
-- SSLCommerz Payment Gateway
-
-### Deployment
-- Vercel — Frontend
-- Vercel — Backend
-- MongoDB Atlas — Database
-- ImgBB — Image Hosting
-
-## Project Architecture
-
-DocSphere uses a separate frontend and backend architecture.
-
-```text
-DocSphere/
-├── docsphere-client/
-│   └── web/
-│       ├── app/
-│       ├── components/
-│       ├── hooks/
-│       ├── lib/
-│       ├── types/
-│       └── public/
-│
-└── docsphere-server/
-    └── src/
-        ├── modules/
-        │   ├── appointments/
-        │   ├── doctors/
-        │   ├── payments/
-        │   ├── prescriptions/
-        │   ├── reviews/
-        │   └── users/
-        ├── middleware/
-        ├── routes/
-        └── server.ts
-```
-
-## Authentication & Authorization
-
-DocSphere uses Better Auth for authentication and JWT-based authorization.
-
-The platform supports three roles:
-
-- **User:** Patient access.
-- **Operator:** Doctor dashboard access.
-- **Admin:** Administrative access.
-
-Protected routes and API endpoints enforce role-based permissions.
-
-## Payment Integration
-
-DocSphere integrates SSLCommerz in sandbox mode for testing the online payment workflow.
-
-- Payment initialization.
-- Payment success, failure, and cancellation handling.
-- Transaction verification.
-- Appointment payment status tracking.
-
-**Note:** The current integration uses sandbox credentials and does not process real payments.
-
-## Getting Started
+## Local Installation
 
 ### Prerequisites
-
-Make sure you have installed:
-
 - Node.js (LTS)
 - npm
 - Git
-- MongoDB Atlas account
 
-### 1. Clone the Repositories
-
-Clone the frontend and backend repositories separately.
+### 1. Clone the Repository
 
 ```bash
-git clone YOUR_CLIENT_REPOSITORY_URL
-git clone YOUR_SERVER_REPOSITORY_URL
+git clone https://github.com/samiaforge/DocSphere-client.git
+cd DocSphere-client
 ```
 
-### 2. Backend Setup
-
-Navigate to the server project:
+### 2. Install Dependencies
 
 ```bash
-cd docsphere-server
 npm install
 ```
 
+### 3. Configure Environment Variables
 
-Add any other variables required by the backend configuration.
+Create a `.env.local` file in the project root.
 
-Run the backend:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+
+# Better Auth
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your_better_auth_secret
+BETTER_AUTH_DB_URI=your_mongodb_connection_string
+
+# Google Authentication
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+
+# Image Upload
+IMGBB_API_KEY=your_imgbb_api_key
+
+# AI Integration
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+> Check the actual project configuration for all required variables. Remove or add variables according to the implemented integrations.
+
+### 4. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-### 3. Frontend Setup
+Open http://localhost:3000 in your browser.
 
-Navigate to the frontend project:
-
-```bash
-cd docsphere-client/web
-npm install
-```
-
-
-Configure any additional Better Auth and image-upload environment variables required by the project.
-
-Run the frontend:
+### 5. Production Build
 
 ```bash
-npm run dev
+npm run build
+npm run start
 ```
 
-Open:
+## Project Structure
 
 ```text
-http://localhost:3000
+web/
+├── app/
+│   ├── about/
+│   ├── contact/
+│   ├── dashboard/
+│   │   ├── admin/
+│   │   ├── operator/
+│   │   └── patient/
+│   ├── find-specialists/
+│   ├── login/
+│   ├── register/
+│   └── payment/
+├── components/
+├── hooks/
+├── lib/
+├── types/
+├── public/
+└── package.json
 ```
 
+## Environment Security
 
-## Security
+Sensitive configuration must remain in environment variables.
 
-- Role-based access control.
-- Protected API endpoints.
-- Server-side request validation.
-- Patient and doctor ownership verification.
-- Secure payment verification.
-- Environment-based secret management.
+- Never commit `.env` or `.env.local`.
+- Never expose database credentials or authentication secrets.
+- Keep API keys private.
+- Configure production variables in Vercel.
+- Use separate development and production configurations.
 
-## Future Improvements
+## Deployment
 
-- Enhanced healthcare analytics.
-- Additional consultation management capabilities.
-- Further improvements to the patient and doctor experience.
+The frontend is deployed on Vercel.
+
+**Production URL:** https://doc-sphere-client.vercel.app
+
+The frontend communicates with the separately deployed Express backend.
 
 ## Disclaimer
 
-DocSphere is a healthcare appointment and management platform. Information displayed through the platform is not a substitute for professional medical diagnosis or emergency medical care.
-
-## License
-
-This project is developed as part of an academic web development assignment.
-
-[Add your chosen license here if you intend to distribute the source code under an open-source license.]
+DocSphere is a healthcare appointment and management platform. Its information and features are not a substitute for professional medical diagnosis, treatment, or emergency medical care.
